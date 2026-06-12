@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aion-cosmos"
+version = "0.1.0"
+description = "Signatures d'organisation integree et de comportement anticipatif dans les structures cosmiques"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+full = [
+  "astropy>=5.3", "astroquery>=0.4.6", "lightkurve>=2.4",
+  "matplotlib>=3.7", "pandas>=2.0", "requests",
+  "nolds", "antropy", "giotto-tda; python_version<'3.13'",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
