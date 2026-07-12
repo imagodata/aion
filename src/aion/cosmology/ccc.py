@@ -974,6 +974,230 @@ def coincidence_test(candidates_a: np.ndarray, candidates_b: np.ndarray,
 
 
 # ---------------------------------------------------------------------------
+# Nul DÉCISIF « ciel partagé » de la coïncidence Planck × WMAP
+# ---------------------------------------------------------------------------
+
+def shared_sky_coincidence_null(cl, nside, mask, match_radius_rad,
+                                noise_sigma_a=0.0, noise_sigma_b=0.0,
+                                top_k=12, n_null=20, scan_kwargs=None,
+                                observed_count: int | None = None,
+                                rng: np.random.Generator | None = None) -> dict:
+    """Nul décisif de la coïncidence Planck × WMAP : ciel gaussien PARTAGÉ.
+
+    Pourquoi CE nul est LE nul décisif du débat (An et al. v5)
+    ---------------------------------------------------------
+    L'argument résiduel le plus fort d'An, Meissner, Nurowski & Penrose (v5)
+    n'est plus la significativité d'une seule carte — effondrée à ~1σ après le
+    look-elsewhere de Jow & Scott 2020 — mais la COÏNCIDENCE des points de
+    Hawking candidats les plus forts entre Planck 70 GHz et WMAP. `coincidence_test`
+    ne la confronte qu'à un nul « positions de B aléatoires dans l'empreinte »,
+    qui réfute seulement « aucune relation spatiale ». Or Planck et WMAP
+    observent le MÊME ciel CMB : les extrêmes gaussiens COMMUNS aux deux cartes
+    coïncident NÉCESSAIREMENT, sans aucune physique nouvelle. Le nul approprié —
+    annoncé dans la docstring de `coincidence_test`, jamais réalisé dans la
+    littérature — est donc : « une même réalisation gaussienne, vue par deux
+    instruments à bruits INDÉPENDANTS, repassée dans le pipeline complet ».
+    C'est ce que construit cette fonction. Un comptage observé AU-DESSUS de
+    cette distribution nulle est la première réfutation de « les coïncidences
+    s'expliquent par le ciel gaussien partagé + bruit ».
+
+    Procédure (pour chaque réalisation nulle, n_null au total)
+    ---------------------------------------------------------
+    1. UN ciel CMB partagé ``sky = gaussian_sky(cl, nside, rng)`` (même recette,
+       même fenêtre de pixel, que le nul « mort » interne des scans).
+    2. carte A = sky + bruit blanc gaussien pixel σ=noise_sigma_a ; carte B =
+       sky + bruit blanc gaussien pixel σ=noise_sigma_b, bruits INDÉPENDANTS
+       (le seul écart entre A et B est le bruit d'instrument, pas le ciel).
+    3. scan des DEUX cartes par `hawking_point_scan` avec la MÊME config
+       (mask, scales, nside_centers, n_sims internes via scan_kwargs) —
+       l'invariant « pipeline identique » du débat CCC, appliqué aussi entre
+       les deux expériences.
+    4. top_k candidats les plus forts de chaque carte (pente normalisée la plus
+       NÉGATIVE, comme le contrôle positif de coincidence_test) puis comptage
+       d'appariements sous `match_radius_rad` (réutilise `_count_matches`).
+
+    Coût réel du test
+    -----------------
+    Chaque réalisation nulle = DEUX scans complets, chacun synthétisant ses
+    propres ``scan_kwargs['n_sims']`` ciels gaussiens de normalisation. Le coût
+    total est donc ``n_null × 2 × (coût d'un hawking_point_scan)``, la synthèse
+    des sims internes dominant. C'est la structure de coût irréductible de ce
+    nul : contrairement au nul « positions aléatoires » de coincidence_test
+    (quasi gratuit), il faut re-scanner deux cartes par réalisation.
+
+    Mode mock vs production
+    -----------------------
+    Le bruit blanc gaussien scalaire (noise_sigma_a/b) est le MODE MOCK. En
+    production, on le remplace par les simulations de bruit d'INSTRUMENT —
+    FFP10 pour Planck, sims de bruit WMAP — additionnées au ciel partagé,
+    afin de capturer le bruit anisotrope corrélé au balayage ; le reste du
+    pipeline (scans, top_k, appariement) est inchangé.
+
+    Ce qu'un positif réfute — et n'implique toujours PAS
+    ---------------------------------------------------
+    Un comptage observé au-dessus de cette distribution réfute « les
+    coïncidences s'expliquent par le ciel gaussien partagé + bruit ». Il
+    n'implique TOUJOURS PAS la CCC : des avant-plans galactiques CORRÉLÉS entre
+    expériences (mêmes structures d'émission dans les deux cartes) et des
+    systématiques COMMUNES (fenêtres de pixel, résidus de séparation de
+    composantes) produisent le même excès. Voir `claim_ladder`.
+
+    Paramètres
+    ----------
+    cl : spectre C_ell du ciel partagé ET du nul interne des scans (mêmes que
+        `hawking_point_scan`).
+    nside : résolution HEALPix des cartes A et B.
+    mask : masque booléen (12·nside²,), True = observé — le MÊME passé aux deux
+        scans et à l'appariement.
+    match_radius_rad : rayon d'appariement angulaire (à geler via aion.prereg).
+    noise_sigma_a, noise_sigma_b : écart-type du bruit blanc pixel de A et B,
+        dans les unités de la carte (0 = aucun bruit ; si les deux sont nuls,
+        A ≡ B et le test dégénère — le bruit indépendant est ce qui distingue
+        les deux « instruments »).
+    top_k : nombre de candidats les plus forts retenus par carte.
+    n_null : nombre de réalisations nulles (chacune = 2 scans complets).
+    scan_kwargs : réglages passés à `hawking_point_scan` (nside_centers, scales,
+        n_sims) ; défauts délégués à hawking_point_scan (nside_centers=16,
+        scales=DEFAULT_SCALES, n_sims=100). sky/mask/cl/rng restent pilotés ici.
+    observed_count : comptage d'appariements MESURÉ sur les vraies cartes
+        (Planck/WMAP). Si fourni, « pte » = PTE conservatrice (queue droite) du
+        comptage observé face à la distribution nulle ciel-partagé ; sinon None.
+    rng : générateur numpy (défaut : graine fixe 2027) ; graines dérivées
+        déterministes.
+
+    Retour (dict) : « null_counts » (array n_null), « null_mean », « null_std »,
+    « observed_count », « pte » (ou None), « match_radius_rad », « top_k »,
+    « n_null », « fsky_footprint », « config » (à geler via aion.prereg),
+    « claim_ladder ».
+    """
+    hp = _require_healpy()
+    rng = rng or np.random.default_rng(2027)
+    mask = np.asarray(mask, dtype=bool)
+    npix = hp.nside2npix(nside)
+    if mask.size != npix:
+        raise ValueError("mask doit couvrir 12*nside**2 pixels.")
+    if n_null < 1:
+        raise ValueError("n_null doit être >= 1.")
+
+    cos_radius = float(np.cos(match_radius_rad))
+
+    # config de scan appliquée à l'IDENTIQUE aux deux cartes (invariant du
+    # débat CCC, étendu à la comparaison inter-expériences). Les défauts
+    # délèguent à hawking_point_scan ; sky/mask/cl/rng restent sous notre
+    # contrôle et ne peuvent être surchargés par l'appelant.
+    scan_cfg = {"nside_centers": 16, "n_sims": 100}
+    if scan_kwargs:
+        forbidden = {"sky", "mask", "cl", "rng"} & set(scan_kwargs)
+        if forbidden:
+            raise ValueError(
+                f"scan_kwargs ne doit pas contenir {sorted(forbidden)} : ces "
+                "arguments sont pilotés par shared_sky_coincidence_null.")
+        scan_cfg.update(scan_kwargs)
+
+    # graines dérivées déterministes (idiome du module : rng.integers ->
+    # default_rng). 4 colonnes par réalisation : ciel partagé, bruit A, bruit B,
+    # banc de sims interne. Les bruits A/B sont INDÉPENDANTS (les deux
+    # « instruments »), MAIS les deux scans partagent le MÊME banc de sims
+    # internes : la normalisation σ par direction est une fonction déterministe
+    # de (mask, scales, cl) à la limite grand n_sims ; partager le banc au petit
+    # n_sims du mock retire cette variance d'échantillonnage de nuisance, si
+    # bien que la coïncidence reflète le CIEL PARTAGÉ (l'objet du test) et non
+    # le tirage des sims. À n_sims de production ce choix est sans effet
+    # (σ converge) ; à bruit nul il garantit A ≡ B => coïncidence pleine.
+    seeds = rng.integers(0, 2**32 - 1, size=(n_null, 4))
+    null_counts = np.empty(n_null, dtype=int)
+    for i in range(n_null):
+        sky = gaussian_sky(cl, nside,
+                           rng=np.random.default_rng(int(seeds[i, 0])))
+        map_a = sky.copy()
+        map_b = sky.copy()
+        if noise_sigma_a > 0.0:
+            map_a += np.random.default_rng(int(seeds[i, 1])).normal(
+                scale=noise_sigma_a, size=npix)
+        if noise_sigma_b > 0.0:
+            map_b += np.random.default_rng(int(seeds[i, 2])).normal(
+                scale=noise_sigma_b, size=npix)
+        rep_a = hawking_point_scan(
+            map_a, mask, cl,
+            rng=np.random.default_rng(int(seeds[i, 3])), **scan_cfg)
+        rep_b = hawking_point_scan(
+            map_b, mask, cl,
+            rng=np.random.default_rng(int(seeds[i, 3])), **scan_cfg)
+        vec_a = _to_vecs(rep_a.positions()[:top_k])
+        vec_b = _to_vecs(rep_b.positions()[:top_k])
+        null_counts[i] = _count_matches(vec_a, vec_b, cos_radius)
+
+    fsky = float((mask.astype(float) > 0.5).mean())
+    pte_observed = (None if observed_count is None
+                    else pte(float(observed_count), null_counts.astype(float),
+                             tail="greater"))
+
+    scan_cfg_repr = dict(scan_cfg)
+    if scan_cfg_repr.get("scales") is not None:
+        scan_cfg_repr["scales"] = [(float(a), float(b_))
+                                   for a, b_ in scan_cfg_repr["scales"]]
+    config = {
+        "nside": int(nside),
+        "match_radius_rad": float(match_radius_rad),
+        "noise_sigma_a": float(noise_sigma_a),
+        "noise_sigma_b": float(noise_sigma_b),
+        "noise_model": "bruit blanc gaussien pixel scalaire (mode mock)",
+        "top_k": int(top_k),
+        "n_null": int(n_null),
+        "scan_kwargs": scan_cfg_repr,
+        "fsky_footprint": fsky,
+        "note_prereg": ("Geler match_radius_rad, top_k, le seuil de candidats "
+                        "du scan et le modèle de bruit via aion.prereg avant "
+                        "données réelles ; en production, remplacer le bruit "
+                        "blanc par les sims FFP10 (Planck) et WMAP."),
+    }
+    ladder = ClaimLadder(
+        question_origine=(
+            "La coïncidence des points de Hawking candidats entre Planck et "
+            "WMAP dépasse-t-elle ce qu'un MÊME ciel gaussien, observé par les "
+            "deux expériences à bruits indépendants, produit nécessairement ?"),
+        proxy_mesure=(
+            "Nombre de candidats de A appariés à un candidat de B sous "
+            "match_radius_rad, comparé à la distribution de ce comptage sur des "
+            "réalisations « ciel gaussien PARTAGÉ + bruits blancs indépendants "
+            "A/B », chacune repassée dans le pipeline hawking_point_scan complet."),
+        positif_implique=(
+            "La coïncidence observée dépasse ce que le ciel gaussien commun aux "
+            "deux expériences explique : les positions partagées ne sont pas de "
+            "simples extrêmes gaussiens communs."),
+        positif_n_implique_pas=(
+            "N'implique PAS la CCC : des avant-plans galactiques CORRÉLÉS entre "
+            "expériences (mêmes structures d'émission) et des systématiques "
+            "COMMUNES (fenêtres de pixel, résidus de séparation de composantes) "
+            "produisent le même excès ; réplication et modèle de bruit "
+            "d'instrument (FFP10 / sims WMAP) requis."),
+        negatif_implique=(
+            "La coïncidence observée est compatible avec le ciel gaussien "
+            "partagé + bruit : l'argument résiduel d'An et al. v5 (coïncidence "
+            "des points les plus forts Planck/WMAP) s'explique sans nouvelle "
+            "physique."),
+        puissance_du_test=(
+            "calibrable par injection de points de Hawking PARTAGÉS (contrôle "
+            "positif) ; dépend de top_k, match_radius_rad et du niveau de bruit."),
+    ).to_dict()
+
+    return {
+        "null_counts": null_counts,
+        "null_mean": float(null_counts.mean()),
+        "null_std": float(null_counts.std()),
+        "observed_count": (None if observed_count is None
+                           else int(observed_count)),
+        "pte": pte_observed,
+        "match_radius_rad": float(match_radius_rad),
+        "top_k": int(top_k),
+        "n_null": int(n_null),
+        "fsky_footprint": fsky,
+        "config": config,
+        "claim_ladder": ladder,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Empilement de profils radiaux
 # ---------------------------------------------------------------------------
 

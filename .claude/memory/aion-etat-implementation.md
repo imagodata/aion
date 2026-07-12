@@ -58,6 +58,17 @@ GW250114 (LVK, PRL 135, 111403) ; extensions IPC non-i.i.d. documentées
 dans embodiment.py. Revérifier C5 (mémoire cosmologique, papier jeune) à la
 prochaine veille.
 
+**Cycle W2/G5 + nul décisif (2026-07-12, 4ᵉ cycle)** :
+`ccc.shared_sky_coincidence_null` = LE nul décisif du test de coïncidence
+(ciel gaussien PARTAGÉ + bruits indépendants → 2 scans identiques → comptage
+top-K) ; mesuré : il attend ~2,8 coïncidences là où le nul
+positions-aléatoires en attend 0,13 — le nul naïf sous-estime ×20. Banc de
+sims interne PARTAGÉ entre les 2 scans (nécessaire à petit n_sims, neutre en
+production — documenté). Bruit blanc = mode mock ; production = FFP10/sims
+WMAP. Aussi : `data/manifest.py` (build/save/verify, checksums, chemins
+relatifs) + `prereg.run_card` (config+manifeste+commit git+seed, refuse
+l'arbre sale) — le protocole prereg est désormais en 5 étapes.
+
 **Reste à faire (voir [[aion-research-ops-roadmap]])** : trancher les
 décisions ouvertes (blinding, granularité prereg, cycle in-silico), geler le
 premier prereg (Q2 d'abord — test de coïncidence Planck/WMAP jamais fait),

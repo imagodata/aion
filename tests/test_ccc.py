@@ -28,6 +28,7 @@ from aion.cosmology.ccc import (  # noqa: E402
     hawking_point_scan,
     ring_slopes,
     ring_variance_scan,
+    shared_sky_coincidence_null,
     stack_profiles,
 )
 from aion.nullmodels.skies import (  # noqa: E402
@@ -271,3 +272,126 @@ def test_bodnia_clipping_supprime_les_cercles_de_pixels_brillants():
     residual = dirty["n_anomalous_rings_clipped"] - clean["n_anomalous_rings"]
     assert residual < 0.5 * excess
     assert set(dirty["claim_ladder"]).issuperset({"question_origine", "is_test"})
+
+
+# ------------------------------------- shared_sky_coincidence_null (nul décisif)
+#
+# Le nul décisif Planck × WMAP : un MÊME ciel gaussien vu par deux instruments
+# à bruits indépendants coïncide nécessairement. Ces tests calibrent ce nul et
+# démontrent qu'il distingue un signal réellement PARTAGÉ d'un simple ciel commun.
+# Paramètres minuscules (nside=32, 2 échelles, n_sims interne 8, n_null 6,
+# top_k 8) : chaque test = ~12 scans, marqué `slow`.
+
+SHARED_SCALES = [(0.0, 0.04), (0.02, 0.04)]      # exploitables dès nside=32
+SHARED_SCAN = dict(nside_centers=16, scales=SHARED_SCALES, n_sims=8)
+SHARED_TOPK = 8
+SHARED_MATCH_RADIUS = 0.08
+# bruit blanc à 0,25×σ_carte : le ciel commun domine encore la sélection des
+# candidats (coïncidences bien au-dessus du hasard), mais assez de bruit
+# indépendant pour que 8 points injectés se DÉTACHENT du fond gaussien partagé.
+SIGMA_MAP = float(gaussian_sky(CL, NSIDE, rng=np.random.default_rng(1)).std())
+SHARED_NOISE = 0.25 * SIGMA_MAP
+
+
+def _shared_sky_pair(mask, seed, inject, amp=15.0):
+    """Reproduit UN tirage du nul ciel-partagé (banc de sims interne partagé
+    entre les deux scans, comme shared_sky_coincidence_null) : ciel gaussien
+    commun (+ éventuels points de Hawking injectés PARTAGÉS) + bruits blancs
+    INDÉPENDANTS A/B. Retourne les top_k positions candidates de chaque carte.
+    """
+    r = np.random.default_rng(seed)
+    s = [int(r.integers(1, 2**32 - 1)) for _ in range(5)]
+    sky = gaussian_sky(CL, NSIDE, rng=np.random.default_rng(s[0]))
+    if inject:
+        sky, _ = inject_hawking_points(sky, n_points=8, radius_rad=0.06,
+                                       amplitude=amp,
+                                       rng=np.random.default_rng(s[1]))
+    map_a = sky + np.random.default_rng(s[2]).normal(scale=SHARED_NOISE,
+                                                     size=sky.size)
+    map_b = sky + np.random.default_rng(s[3]).normal(scale=SHARED_NOISE,
+                                                     size=sky.size)
+    rep_a = hawking_point_scan(map_a, mask, CL,
+                               rng=np.random.default_rng(s[4]), **SHARED_SCAN)
+    rep_b = hawking_point_scan(map_b, mask, CL,
+                               rng=np.random.default_rng(s[4]), **SHARED_SCAN)
+    return rep_a.positions()[:SHARED_TOPK], rep_b.positions()[:SHARED_TOPK]
+
+
+def _match_count(pos_a, pos_b, mask):
+    """Comptage d'appariements observé via l'API publique (n_sims=1, jeté)."""
+    return coincidence_test(pos_a, pos_b, match_radius_rad=SHARED_MATCH_RADIUS,
+                            n_sims=1, rng=np.random.default_rng(0),
+                            mask=mask)["n_match_observed"]
+
+
+@pytest.mark.slow
+def test_shared_sky_null_calibration_negatif():
+    """Calibration : SANS injection, l'observé (ciel partagé + bruit) tombe DANS
+    la distribution nulle ciel-partagé — le nul est bien calibré sur lui-même
+    (pte non extrême). C'est le contrôle négatif du nul décisif.
+    """
+    mask = disc_mask(NSIDE, fsky=0.95, rng=np.random.default_rng(20))
+    pos_a, pos_b = _shared_sky_pair(mask, seed=5107, inject=False)
+    obs = _match_count(pos_a, pos_b, mask)
+    res = shared_sky_coincidence_null(
+        CL, NSIDE, mask, SHARED_MATCH_RADIUS,
+        noise_sigma_a=SHARED_NOISE, noise_sigma_b=SHARED_NOISE,
+        top_k=SHARED_TOPK, n_null=6, scan_kwargs=SHARED_SCAN,
+        observed_count=obs, rng=np.random.default_rng(5101))
+
+    assert res["null_counts"].shape == (6,)
+    # observé non extrême ET dans la plage du nul ciel-partagé
+    assert 0.05 < res["pte"] <= 1.0
+    assert res["null_counts"].min() <= obs <= res["null_counts"].max()
+    assert res["claim_ladder"]["is_test"] is True
+    assert res["config"]["noise_model"].startswith("bruit blanc")
+
+
+@pytest.mark.slow
+def test_shared_sky_null_positif_distingue_signal_partage():
+    """Positif : ciel partagé + MÊMES 8 points de Hawking forts injectés +
+    bruits indépendants -> l'observé domine la distribution nulle ciel-partagé.
+
+    C'EST la démonstration que ce nul distingue un « signal réellement PARTAGÉ »
+    d'un « simple ciel gaussien commun » : le fond gaussien partagé (contrôle
+    négatif) plafonne le comptage bien en dessous des 8 points injectés.
+    """
+    mask = disc_mask(NSIDE, fsky=0.95, rng=np.random.default_rng(20))
+    pos_a, pos_b = _shared_sky_pair(mask, seed=6100, inject=True, amp=15.0)
+    obs = _match_count(pos_a, pos_b, mask)
+    res = shared_sky_coincidence_null(
+        CL, NSIDE, mask, SHARED_MATCH_RADIUS,
+        noise_sigma_a=SHARED_NOISE, noise_sigma_b=SHARED_NOISE,
+        top_k=SHARED_TOPK, n_null=6, scan_kwargs=SHARED_SCAN,
+        observed_count=obs, rng=np.random.default_rng(6101))
+    nc = res["null_counts"]
+
+    assert obs >= 5                              # coïncidence réelle détectée
+    assert obs > nc.max()                        # au-dessus de TOUT le nul
+    assert obs > res["null_mean"] + 2 * res["null_std"]
+    assert res["pte"] < 0.2                      # pte au plancher 1/(1+n_null)
+
+
+@pytest.mark.slow
+def test_shared_sky_null_moyenne_superieure_au_nul_positions_aleatoires():
+    """Le nul ciel-partagé a une moyenne PLUS ÉLEVÉE que le nul positions-
+    aléatoires de coincidence_test sur les MÊMES candidats.
+
+    Tout l'intérêt du nul décisif : le nul naïf « positions aléatoires dans
+    l'empreinte » sous-estime les coïncidences attendues, car il ignore que
+    Planck et WMAP partagent le même ciel (extrêmes gaussiens communs).
+    """
+    mask = disc_mask(NSIDE, fsky=0.95, rng=np.random.default_rng(20))
+    pos_a, pos_b = _shared_sky_pair(mask, seed=7100, inject=False)
+    rand = coincidence_test(pos_a, pos_b, match_radius_rad=SHARED_MATCH_RADIUS,
+                            n_sims=300, rng=np.random.default_rng(7101),
+                            mask=mask)
+    shared = shared_sky_coincidence_null(
+        CL, NSIDE, mask, SHARED_MATCH_RADIUS,
+        noise_sigma_a=SHARED_NOISE, noise_sigma_b=SHARED_NOISE,
+        top_k=SHARED_TOPK, n_null=6, scan_kwargs=SHARED_SCAN,
+        rng=np.random.default_rng(7102))
+
+    assert rand["n_a"] > 0 and rand["n_b"] > 0
+    assert shared["null_mean"] > rand["null_mean"]
+    assert shared["pte"] is None                 # pas d'observed_count fourni

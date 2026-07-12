@@ -220,3 +220,43 @@ def test_create_git_tag_refuses_existing_tag(tmp_path):
 def test_create_git_tag_outside_repo_raises(tmp_path):
     with pytest.raises(RuntimeError):
         prereg.create_git_tag("a" * 64, repo=tmp_path)
+
+
+# ---------------------------------------------------------------- run-card
+
+def test_run_card_on_clean_repo(tmp_path):
+    """Arbre propre : la run-card capture commit, hashes et seed."""
+    import subprocess
+
+    git = _init_git_repo(tmp_path)
+    sha_cfg = prereg.freeze(CONFIG, tmp_path / "cfg.json")
+    # protocole réel : la config gelée est COMMITÉE avant le run — un
+    # fichier non suivi rend l'arbre sale et la run-card le refuse
+    git("add", "cfg.json")
+    git("commit", "-q", "-m", "gel de la config d'analyse")
+    card = prereg.run_card(sha_cfg, seed=42, repo=tmp_path,
+                           data_manifest_sha256="B" * 64)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp_path,
+                          capture_output=True, text=True).stdout.strip()
+    assert card["code_commit_sha"] == head
+    assert card["code_dirty"] is False
+    assert card["config_sha256"] == sha_cfg
+    assert card["data_manifest_sha256"] == "b" * 64
+    assert card["seed"] == 42
+    # la run-card est elle-même gelable (sérialisable JSON)
+    prereg.freeze(card, tmp_path / "runcard.json")
+
+
+def test_run_card_refuses_dirty_tree(tmp_path):
+    """Arbre sale : refus par défaut ; allow_dirty marque code_dirty=True."""
+    _init_git_repo(tmp_path)
+    (tmp_path / "prereg.json").write_text("{'modif': 1}\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="sale"):
+        prereg.run_card("a" * 64, seed=1, repo=tmp_path)
+    card = prereg.run_card("a" * 64, seed=1, repo=tmp_path, allow_dirty=True)
+    assert card["code_dirty"] is True
+
+
+def test_run_card_outside_repo_raises(tmp_path):
+    with pytest.raises(RuntimeError, match="git"):
+        prereg.run_card("a" * 64, seed=1, repo=tmp_path)

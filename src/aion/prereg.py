@@ -29,6 +29,10 @@ d'essais (Nosek et al. 2018) mais en version minimale et auto-hébergée :
   4. Au moment de l'analyse confirmatoire :
      ``cfg = load_frozen(path, expected_sha256=sha)`` — toute modification
      du fichier, même d'un caractère, lève une erreur.
+  5. Ouvrir le run par sa run-card (:func:`run_card`) : hash de config +
+     hash du manifeste de données (:mod:`aion.data.manifest`) + commit git
+     du CODE (arbre propre exigé) + graine — les quatre coordonnées qui
+     rendent le run re-exécutable à l'identique.
 
 Toute analyse exécutée SANS hash pré-enregistré correspondant doit être
 étiquetée ``mode="exploratoire"`` dans son :class:`aion.stats.SignatureResult`
@@ -130,6 +134,59 @@ def create_git_tag(sha256_hex: str, repo: str | Path = ".",
             f"{proc.stderr.strip() or proc.stdout.strip()}"
         )
     return tag
+
+
+def run_card(config_sha256: str, seed: int,
+             data_manifest_sha256: str | None = None,
+             repo: str | Path = ".",
+             allow_dirty: bool = False) -> dict:
+    """Run-card d'une analyse : les coordonnées qui la rendent re-exécutable.
+
+    Geler la CONFIG ne suffit pas : le même JSON passé dans un code différent
+    produit un résultat différent. La run-card capture les quatre coordonnées
+    d'un run confirmatoire :
+
+      - ``config_sha256``       — hash de la config gelée (:func:`freeze`) ;
+      - ``data_manifest_sha256``— hash du manifeste de données
+        (:func:`aion.data.manifest.save_manifest`) ; None en mode
+        expérience in-silico (pas de données externes) ;
+      - ``code_commit_sha``     — commit git exact du code exécuté ;
+      - ``seed``                — graine racine du run.
+
+    Un arbre de travail SALE (modifications non commitées) rend le commit
+    SHA mensonger : par défaut, ``RuntimeError``. ``allow_dirty=True`` ne se
+    justifie qu'en exploration — la run-card porte alors ``code_dirty=True``
+    et la politique du projet disqualifie le run du mode confirmatoire.
+
+    Retour : dict sérialisable, à geler à son tour ou à joindre au rapport
+    d'analyse. Lève ``RuntimeError`` hors d'un dépôt git.
+    """
+    import subprocess
+
+    def _git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=str(repo),
+                              capture_output=True, text=True)
+
+    head = _git("rev-parse", "HEAD")
+    if head.returncode != 0:
+        raise RuntimeError(
+            f"run_card exige un dépôt git avec au moins un commit : "
+            f"{head.stderr.strip()}")
+    status = _git("status", "--porcelain")
+    dirty = bool(status.stdout.strip())
+    if dirty and not allow_dirty:
+        raise RuntimeError(
+            "Arbre de travail sale : le commit SHA ne décrirait pas le code "
+            "réellement exécuté. Committer d'abord, ou allow_dirty=True "
+            "(run alors NON confirmatoire).")
+    return {
+        "config_sha256": config_sha256.strip().lower(),
+        "data_manifest_sha256": (None if data_manifest_sha256 is None
+                                 else data_manifest_sha256.strip().lower()),
+        "code_commit_sha": head.stdout.strip(),
+        "code_dirty": dirty,
+        "seed": int(seed),
+    }
 
 
 def freeze(config: dict, path: str | Path) -> str:
