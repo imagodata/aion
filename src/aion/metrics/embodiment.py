@@ -59,6 +59,20 @@ Calibration documentée (données publiques, hors ligne dans les tests) :
 
 Références clés : Dambre et al. 2012 ; Kubota et al. 2021 ; Zahedi & Ay 2013 ;
 Hauser et al. 2011 ; Müller & Hoffmann 2017 ; Miłkowski 2018 ; Nakajima 2020.
+
+Mise à jour de veille (2026-07-12, cf. docs/VEILLE.md C8) :
+  - le caveat « borne stricte garantie seulement pour entrée i.i.d. » est
+    désormais partiellement adressé par la littérature : Ramachandran & Massar
+    2026 (arXiv:2605.19152) étendent le cadre IPC aux entrées stationnaires
+    corrélées, avec estimation efficace en données ; Saito 2025
+    (arXiv:2502.15769) corrige le biais à données finies (complémentaire du
+    seuil surrogate, qui protège de la significativité, pas du biais) ;
+  - Ballarin, Grigoryeva & Ortega (JMLR 2024, arXiv:2305.01457 ;
+    arXiv:2502.04832) montrent indépendamment que les valeurs ABSOLUES de
+    capacité mémoire sont peu informatives (quasi maximales par construction
+    en linéaire, dépendantes de l'échelle d'entrée en non-linéaire) — ce qui
+    corrobore la règle de ce module : ne lire que des CONTRASTES calibrés
+    (vs nul mort apparié, vs surrogates), jamais une valeur brute.
 """
 from __future__ import annotations
 

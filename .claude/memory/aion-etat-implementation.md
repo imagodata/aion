@@ -49,6 +49,15 @@ rayon d'injection (aveugle à nside_centers=4). CI 2 vitesses
 (.github/workflows/ci.yml) : push = `-m "not slow"` (~12 s), nightly =
 suite complète + calibration archivée en artefact.
 
+**Veille G1 (2026-07-12, docs/VEILLE.md)** : 8 claims re-vérifiés
+adversarialement. C1-C5 confirmés (originalité du test de coïncidence
+Planck×WMAP INTACTE — personne ne l'a publié). ÉVOLUÉ appliqué :
+J0348+0432 révisé à 1,806±0,037 (Saffer 2025, timing CHIME — biais optique
+sur un pulsar « propre ») ; théorème des aires désormais 99,999 % sur
+GW250114 (LVK, PRL 135, 111403) ; extensions IPC non-i.i.d. documentées
+dans embodiment.py. Revérifier C5 (mémoire cosmologique, papier jeune) à la
+prochaine veille.
+
 **Reste à faire (voir [[aion-research-ops-roadmap]])** : trancher les
 décisions ouvertes (blinding, granularité prereg, cycle in-silico), geler le
 premier prereg (Q2 d'abord — test de coïncidence Planck/WMAP jamais fait),

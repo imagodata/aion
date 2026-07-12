@@ -398,11 +398,16 @@ Hastings-Cirac — extrapolation jamais vérifiée numériquement à ce jour
    sous l < 30 où la QFT duale devient non-perturbative, et aucun refit sur
    Planck PR4/ACT DR6 depuis. Citer ce résultat comme « l'holographie fitte
    aussi bien que ΛCDM » sans la clause l < 30 est une surinterprétation type.
-2. **L'énergie sombre holographique originale est défavorisée** — *confirmé* :
-   exclusion bayésienne par ACT DR6 + DESI DR2 + DESY5 (tension > 10σ pour la
-   variante Ricci), publiée et corroborée indépendamment ; la préférence DESI
-   pour une énergie sombre dynamique ne sauve pas la forme holographique
-   particulière.
+2. **L'énergie sombre holographique originale est défavorisée** — *confirmé*
+   (re-vérifié 2026-07-12, cf. docs/VEILLE.md C3) : exclusion bayésienne par
+   ACT DR6 + DESI DR2 + DESY5 (tension > 10σ pour la variante Ricci),
+   désormais publiée en revue (Wu et al., Chinese Physics C 50, 045105, 2026)
+   et sans contre-analyse à ce jour. Périmètre exact : le HDE de Li (échelle
+   IR = horizon futur) et le Ricci-DE — PAS les variantes à cutoff alternatif
+   (Hubble, Barrow/Tsallis…), champ distinct toujours actif. La préférence
+   DESI pour une énergie sombre dynamique (renforcée par la forêt Lyman-α
+   DR2, mais contestée sur des systématiques inter-pipelines BAO) ne sauve
+   pas la forme holographique particulière.
 3. **Le Holometer a tué les modèles de Hogan, pas le principe** — *confirmé* :
    exclusions à 4,6σ (translationnel) et η < 0,25 t_P (rotationnel) ; le
    modèle « géontropique » de Verlinde-Zurek prédit un spectre différent,

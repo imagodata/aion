@@ -8,11 +8,15 @@ comme objets physiques testables, pas seulement les « univers de Penrose »).
 
   1. `area_theorem_test` — théorème des aires de Hawking (seconde loi des trous
      noirs) : lors d'une fusion binaire, l'aire de l'horizon final ne peut être
-     inférieure à la somme des aires initiales. Isi, Farr, Giesler, Scheel &
-     Teukolsky (2021, PRL 127, 011103) le vérifient sur GW150914 à P > 95 %,
-     directement à partir des échantillons postérieurs publics (GWOSC / GWTC).
-     Ce module reproduit ce calcul : postérieurs (masse, spin) → aires de Kerr
-     → probabilité que l'aire croisse.
+     inférieure à la somme des aires initiales. Première preuve : Isi, Farr,
+     Giesler, Scheel & Teukolsky (2021, PRL 127, 011103), GW150914, P > 95 %.
+     Meilleure vérification actuelle : LVK 2025 (PRL 135, 111403,
+     arXiv:2509.08054), GW250114 (SNR record 80), confiance 99,999 % — plus
+     une confirmation indépendante hors-collaboration sur GWTC-4.0 (Tang et
+     al. 2026, Science Bulletin, arXiv:2509.03480, GW230814 ≳ 99,5 %). Ce
+     module reproduit ce calcul à partir des échantillons postérieurs publics
+     (GWOSC / GWTC) : postérieurs (masse, spin) → aires de Kerr → probabilité
+     que l'aire croisse.
 
   2. `smolin_mmax_posterior` — sélection naturelle cosmologique de Smolin (1997,
      « The Life of the Cosmos » ; reformulée arXiv:1202.3373, 2012). Seule
@@ -44,15 +48,23 @@ Ce que ce module NE mesure PAS :
     correction de rotation et la dépendance au modèle d'irradiation ne sont PAS
     modélisées point par point — elles sont encapsulées dans le drapeau
     `contested` (variante robuste) et dans les σ fournis. C'est la lacune n°11
-    traitée au niveau du protocole, pas un forward-model détaillé.
+    traitée au niveau du protocole, pas un forward-model détaillé. Leçon de
+    veille (2026-07-12) : le biais de modélisation optique n'est pas circonscrit
+    aux veuves noires — il a aussi touché un pulsar « propre » (J0348+0432,
+    révisé de 2,01 à 1,806 M☉ par timing radio pur, Saffer et al. 2025). Le
+    drapeau `contested` borne le risque connu, pas le risque inconnu : d'où la
+    postérieure toujours rapportée en DEUX variantes.
   - `kerr_horizon_area` rend une aire en unités GÉOMÉTRISÉES (G = c = 1), pas en
     m² : elle ne sert qu'à des comparaisons homogènes (le préfacteur s'annule).
 
 Références : Hawking 1971 (PRL 26, 1344) ; Bardeen, Carter & Hawking 1973
-(CMP 31, 161) ; Isi et al. 2021 (PRL 127, 011103, arXiv:2012.04486) ; Smolin
-1997 / 2012 (arXiv:1202.3373) ; Fonseca et al. 2021 (ApJL 915, L12) ;
-Antoniadis et al. 2013 (Science 340, 1233232) ; Romani et al. 2022 (ApJL 934,
-L17) ; Clark et al. 2023 (Nature Astronomy 7, 451, révision de B1957+20).
+(CMP 31, 161) ; Isi et al. 2021 (PRL 127, 011103, arXiv:2012.04486) ; LVK 2025
+(PRL 135, 111403, arXiv:2509.08054, GW250114) ; Tang et al. 2026 (Science
+Bulletin, arXiv:2509.03480) ; Smolin 1997 / 2012 (arXiv:1202.3373) ; Fonseca
+et al. 2021 (ApJL 915, L12) ; Saffer et al. 2025 (ApJL 983, L20,
+arXiv:2412.02850, révision de J0348+0432) ; Antoniadis et al. 2013 (Science
+340, 1233232) ; Romani et al. 2022 (ApJL 934, L17) et 2025 (arXiv:2512.05099) ;
+Clark et al. 2023 (Nature Astronomy 7, 451, révision de B1957+20).
 """
 from __future__ import annotations
 
@@ -77,15 +89,21 @@ SMOLIN_PREDICTED_MMAX = 2.0
 #: leur référence. Exposées pour appeler `smolin_mmax_posterior` sans ressaisir
 #: la bibliographie (cf. `reference_arrays`).
 REFERENCE_PULSAR_MASSES = [
-    {"name": "PSR J0348+0432", "mass": 2.01, "sigma": 0.04, "contested": False,
-     "reference": "Antoniadis et al. 2013, Science 340, 1233232 "
-                  "(délai relativiste de la naine blanche compagne)"},
+    {"name": "PSR J0348+0432", "mass": 1.806, "sigma": 0.037,
+     "contested": False,
+     "reference": "Saffer et al. 2025, ApJL 983, L20 (arXiv:2412.02850 ; "
+                  "timing radio CHIME, décroissance orbitale relativiste — "
+                  "RÉVISE ~5σ à la baisse la valeur optique 2,01 ± 0,04 "
+                  "d'Antoniadis et al. 2013, biaisée par la modélisation "
+                  "spectroscopique de la naine blanche compagne)"},
     {"name": "PSR J0740+6620", "mass": 2.08, "sigma": 0.07, "contested": False,
      "reference": "Fonseca et al. 2021, ApJL 915, L12 (délai de Shapiro ; "
                   "confirmée par NICER 2024 à 2,073 ± 0,069)"},
-    {"name": "PSR J0952-0607", "mass": 2.35, "sigma": 0.17, "contested": True,
-     "reference": "Romani et al. 2022, ApJL 934, L17 (veuve noire ; masse "
-                  "dépendante du modèle d'irradiation du compagnon — cf. la "
+    {"name": "PSR J0952-0607", "mass": 2.35, "sigma": 0.11, "contested": True,
+     "reference": "Romani et al. 2025, ApJL (arXiv:2512.05099, resserre le "
+                  "σ de Romani et al. 2022, ApJL 934, L17) ; veuve noire — "
+                  "masse dépendante du modèle d'irradiation du compagnon, "
+                  "dépendance reconnue par les auteurs eux-mêmes (cf. la "
                   "révision de B1957+20 par Clark et al. 2023, Nat. Astron.)"},
 ]
 
@@ -266,8 +284,9 @@ def area_theorem_test(m1, m2, chi1, chi2, mf, chif) -> dict:
         "area_initial_sum": _sample_quantiles(area_init),
         "claim_ladder": ladder.to_dict(),
         "reference": ("Isi, Farr, Giesler, Scheel & Teukolsky 2021, PRL 127, "
-                      "011103 (arXiv:2012.04486) ; postérieurs GWOSC/GWTC "
-                      "publics."),
+                      "011103 (arXiv:2012.04486, première preuve, GW150914 "
+                      "> 95 %) ; LVK 2025, PRL 135, 111403 (arXiv:2509.08054, "
+                      "GW250114, 99,999 %) ; postérieurs GWOSC/GWTC publics."),
         "note": ("P proche de 1 confirme le théorème des aires sur cet "
                  "événement ; une P faible est d'abord un signal de "
                  "systématique de reconstruction, à répliquer avant toute "

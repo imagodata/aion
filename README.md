@@ -119,6 +119,7 @@ aion/
 │   ├── PROTOCOL.md           # Protocole scientifique détaillé
 │   ├── THEORY.md             # Contrat interprétatif des six questions étendues
 │   ├── CALIBRATION.md        # Puissance par injection (porte G3) — méthode + chiffres
+│   ├── VEILLE.md             # Registre horodaté des verdicts de veille (porte G1)
 │   └── DATA_SOURCES.md       # Guide des données ouvertes
 ├── examples/
 │   ├── quickstart.py         # Pipeline minimal de bout en bout
