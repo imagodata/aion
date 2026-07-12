@@ -1,0 +1,227 @@
+{
+  "theme": "Cosmologie Cyclique Conforme (CCC) de Penrose : vérifiabilité observationnelle (points de Hawking, cercles à faible variance, canaux gravitationnels)",
+  "etat_de_l_art": "Le débat sur la testabilité de la CCC a connu trois vagues. (1) 2010-2015 : Gurzadyan & Penrose affirment détecter des cercles concentriques à faible variance dans WMAP (jusqu'à ~6σ). Trois groupes indépendants (Moss-Scott-Zibin ; Wehus-Eriksen ; Hajian), puis Bielewicz et al. 2013 et DeAbreu et al. 2015, montrent que ces structures apparaissent au même taux dans des ciels gaussiens correctement simulés : l'erreur de G&P tenait au modèle nul (spectre de puissance inapproprié, puis pseudo-nul par « torsion du ciel » contesté par Eriksen & Wehus). C'est un point établi pour la quasi-totalité de la communauté. (2) 2018-2020 : An, Meissner, Nurowski & Penrose déplacent la prédiction vers des « points de Hawking » — disques chauds de diamètre ≤0,08 rad avec gradient radial — et revendiquent 99,98 % de confiance (Planck 70 GHz, WMAP, FFP8.1). Jow & Scott (JCAP 2020) reproduisent exactement leur statistique sur SMICA 2018 puis montrent qu'après marginalisation sur 52 tailles d'anneaux (effet « look-elsewhere », jamais corrigé par An et al.), la PTE remonte à 13 % (~1σ) ; un tiers du signal vient d'un seul point à 4,8σ, et l'empilement en polarisation E est vide. (3) 2020-2026 : les recherches indépendantes restent négatives — dérivées radiales (Fernández-Cobos et al. 2020), apprentissage automatique (Lopez et al. 2021), et Bodnia et al. (2022, v3 2024) dont HawkingNet montre en outre que des pixels brillants isolés fabriquent artificiellement des cercles à faible variance. Aucune détection indépendante confirmée n'existe à mi-2026. Meissner & Penrose (arXiv:2503.24263, 2025) maintiennent les claims, ajoutent une « époque d'ondes gravitationnelles » post-crossover pour expliquer que les spots observés sont deux fois trop grands, et une loi de conservation masse-énergie au crossover reliant température des spots et masse des amas — mais sans répondre au look-elsewhere. Le canal erebons/LIGO (Penrose 2017), adossé aux corrélations de bruit de Creswell et al., est resté spéculatif après les réfutations des analyses danoises. Le point de friction central du débat demeure la construction du modèle nul et la marginalisation des choix d'échelle.",
+  "signatures": [
+    {
+      "nom": "Pentes annulaires (points de Hawking) avec correction du look-elsewhere",
+      "principe": "La CCC prédit des disques chauds de rayon ≤0,035 rad (évaporation de trous noirs supermassifs de l'éon précédent) avec gradient radial de température négatif. Un excès de tels gradients par rapport à des ciels gaussiens testerait la CCC ; la réplication An et al. vs Jow & Scott permet de trancher soi-même LE point de friction (marginalisation des échelles).",
+      "observable": "Pente â_{r1,ε}(n̂) de la régression linéaire T vs distance angulaire dans l'anneau [r1, r1+ε] autour de chaque direction n̂, normalisée par l'écart-type des simulations ; statistiques de queue A± de Meissner (b=10000) par échelle ; PTE de max_{(r1,ε)} A± sur les réalisations.",
+      "methode": "1) Lire la carte SMICA 2018 (champ I_STOKES, Nside=2048, beam 5') et le masque commun avec healpy.read_map. 2) Directions de scan = centres des 49152 pixels Nside=64 ; rejeter celles dont le disque de 0,08 rad est masqué à >50%. 3) Pour chaque échelle (r1∈{0, 0.005,...,0.04}, ε∈{0.01,...,0.08}, r1+ε≤0.08, soit ~52 échelles) : pixels de l'anneau = set(hp.query_disc(nside, vec, r1+ε)) − set(hp.query_disc(nside, vec, r1)), restreints aux pixels non masqués ; x_i = distance angulaire au centre (hp.rotator.angdist) ; pente a = [n·Σx_iT_i − Σx_i·ΣT_i]/[n·Σx_i² − (Σx_i)²] (formule fermée, vectorisable numpy). 4) Modèle nul : ≥1000 cartes hp.synfast(Cl_théorie · Bl(5')² · pixwin², nside), même masque, même pipeline exactement. 5) Normaliser â=a/σ_sims par échelle ; CDF empirique F par échelle ; A± = −(b/N_dir)·Σ_i log(1−F(â_i)^b) et variante pour la queue négative. 6) Look-elsewhere : pour chaque simulation i, A_i = max sur toutes les échelles ; PTE = fraction des sims avec A_i ≥ A_data. 7) Robustesse : répéter sur SEVEM/NILC/Commander et 70 GHz ; jackknife en retirant les 1-2 points les plus extrêmes (attendu : PTE>10% comme Jow-Scott).",
+      "modele_nul": "Réalisations gaussiennes isotropes du spectre TT best-fit Planck 2018 (lensé), convoluées par un beam gaussien de 5' et la fenêtre de pixel, masquées identiquement. Option bruit : ajouter les cartes half-mission half-difference (Jow-Scott ont montré que le bruit est négligeable à ces échelles) ou les 300 simulations de bruit FFP10. C'est le nul « mort » standard : ΛCDM gaussien isotrope.",
+      "donnees_publiques": "Planck Legacy Archive (pla.esac.esa.int) ou miroir IRSA (irsa.ipac.caltech.edu/data/Planck/release_3/) : COM_CMB_IQU-smica_2048_R3.00_full.fits, COM_Mask_CMB-common-Mask-Int_2048_R3.00.fits, COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt — téléchargement HTTP direct."
+    },
+    {
+      "nom": "Variance annulaire et cercles concentriques (Gurzadyan-Penrose) avec nul contraint position-dépendant",
+      "principe": "Première prédiction CCC : les fusions de trous noirs supermassifs de l'éon précédent laisseraient des familles d'anneaux concentriques à variance anormalement basse. Le débat 2010-2015 a entièrement porté sur le modèle nul ; implémenter le nul correct (spectre complet + beam + masque + anisotropie de bruit) rend le test propre et reproductible.",
+      "observable": "z-score de la variance de T dans des anneaux de largeur 0,5° et de rayons 1° à 15° autour de centres scannés ; statistique de comptage : nombre de centres possédant ≥3 anneaux concentriques avec z < −2,5 (« triples » de G&P 2013).",
+      "methode": "1) Carte SMICA (dégradée à Nside=512 pour la vitesse, en lissant à ~15') + masque. 2) Centres = pixels Nside=32 ou 64. 3) Pour chaque centre et rayon r∈{1°,...,15°} pas 0,5° : anneau via différence de query_disc ; variance des pixels non masqués (exiger ≥70% de couverture). 4) Correction clé de l'anisotropie : normaliser chaque variance par la moyenne et l'écart-type calculés PAR CENTRE ET PAR RAYON sur les simulations (nul position-dépendant) — c'est ce qui manquait chez G&P, dont la variance annulaire est modulée par la structure de grande échelle et le bruit anisotrope. 5) Compter les centres à k anneaux anormaux dans les données ; PTE = fraction des 1000 sims avec un comptage ≥ données. 6) Contre-vérification du point de Bodnia et al. : refaire après clipping des pixels |T|>5σ pour vérifier que les « cercles » ne viennent pas de pixels isolés brillants.",
+      "modele_nul": "1000 réalisations synfast du spectre Planck complet (y compris les bas multipôles, dont l'omission était l'erreur originale de G&P) + beam + masque ; pour l'anisotropie du bruit, additionner les simulations de bruit FFP10 ou des cartes half-difference. À comparer aussi au pseudo-nul « sky twist » de G&P pour documenter pourquoi il est biaisé.",
+      "donnees_publiques": "Mêmes produits Planck que la signature 1 ; en croisement : cartes WMAP 9 ans (bande W, 94 GHz) sur LAMBDA (lambda.gsfc.nasa.gov/product/wmap/dr5/), téléchargement direct FITS."
+    },
+    {
+      "nom": "Empilement T/E/B aux positions des candidats points de Hawking",
+      "principe": "Si les candidats HP sont des fluctuations gaussiennes, leur empilement en polarisation doit suivre exactement la corrélation TE standard ; un vrai point de Hawking (source causale ponctuelle pré-recombinaison) produirait un profil E (voire B) distinct. Jow & Scott n'ont rien vu en E — ce test étend et quantifie leur figure 4.",
+      "observable": "Profil radial moyen empilé (bins de 0,1°, 0-3°) des cartes T, E et B autour des candidats HP avec |â|>2 ; amplitude RMS du profil E dans r<2° et son z-score par rapport aux simulations.",
+      "methode": "1) Sélectionner les candidats HP de la signature 1 (seuil |â|>2 aux échelles (0.01,0.02) et (0.01,0.03) rad ; ~700 points attendus). 2) Construire les cartes E et B : lire I,Q,U de SMICA, alm = hp.map2alm([I,Q,U]), cartes scalaires E=hp.alm2map(alm[1]), B=hp.alm2map(alm[2]). 3) Pour chaque candidat, extraire un patch plat 6°×6° par hp.projector.GnomonicProj (ou hp.get_interp_val sur grille locale), orienté nord ; sommer les patchs avec signe −1 si â<0. 4) Profil radial = moyenne azimutale du patch empilé. 5) Nul : générer des sims corrélées T/E avec hp.synfast([ClTT,ClEE,ClBB,ClTE], new=True), exécuter le pipeline COMPLET (détection des candidats incluse — crucial, car la sélection sur T induit un profil E non nul via la corrélation TE), et construire la distribution de l'amplitude du profil E/B. 6) z-score = position des données dans cette distribution.",
+      "modele_nul": "Simulations gaussiennes corrélées T/E/B au spectre Planck 2018, passées dans le pipeline complet de sélection+empilement : le profil E attendu par pure corrélation TE est le nul ; tout excès cohérent au-delà serait la signature.",
+      "donnees_publiques": "COM_CMB_IQU-smica_2048_R3.00_full.fits (contient I, Q, U) + masques polarisation du PLA ; spectres théoriques TT/TE/EE/BB du même fichier best-fit Planck 2018."
+    },
+    {
+      "nom": "Cut-off causal de taille angulaire des spots (~0,08 rad)",
+      "principe": "C'est la prédiction quantitative la plus « dure » de la CCC version 2018-2025 : les spots doivent tous avoir un diamètre ≤0,08 rad (≈4,6°) avec une coupure nette (causalité depuis le crossover), et Meissner-Penrose 2025 affirment qu'ils sont « tous à peu près de la même taille ». Dans un ciel gaussien, la distribution des tailles préférées des fluctuations extrêmes est large et sans coupure — la forme de la distribution est donc discriminante, indépendamment de l'amplitude.",
+      "observable": "Distribution des largeurs σ* du meilleur ajustement gaussien A·exp(−θ²/2σ²) des N points les plus significatifs (N≈30) ; statistique KS entre distribution des données et distribution des simulations ; rapport de comptage au-dessus/en-dessous de 0,04 rad de rayon.",
+      "methode": "1) Reprendre les ~30 candidats les plus significatifs de la signature 1 (tous signes). 2) Pour chacun, calculer le profil radial moyen 0-6° (bins 0,1°) ; ajuster A, σ par scipy.optimize.curve_fit avec σ∈[0,1°, 5°]. 3) Répéter sur chaque simulation gaussienne (mêmes critères de sélection des 30 points). 4) Tests : scipy.stats.ks_2samp entre {σ*_data} et l'agrégat {σ*_sims} ; test de concentration (variance de σ* dans les données vs distribution de cette variance dans les sims — si les spots CCC sont « tous de la même taille », la variance des σ* doit être anormalement basse) ; test de coupure (fraction de σ*>2,3° vs sims). 5) Bonus clustering : distance moyenne au plus proche voisin ⟨θ_NN⟩ des 30 candidats vs sims (Jow-Scott : 0,20 rad, compatible gaussien).",
+      "modele_nul": "Mêmes 1000 réalisations gaussiennes que la signature 1 : la distribution nulle des tailles préférées et de leur dispersion provient des extrêmes des ciels gaussiens, sans coupure causale.",
+      "donnees_publiques": "Identiques à la signature 1 (Planck PLA) ; extension possible aux cartes ACT DR6 (lambda.gsfc.nasa.gov / NERSC, publiques depuis 2024-2025, résolution 1,4') pour résoudre la sous-structure des candidats."
+    },
+    {
+      "nom": "Corrélations de bruit inter-détecteurs LIGO (test des erebons)",
+      "principe": "Penrose (2017) propose que la matière noire CCC (« erebons », particules de masse de Planck ~10⁻⁵ g) se désintègre en impulsions gravitationnelles, produisant des corrélations de bruit entre Hanford et Livingston dans la fenêtre causale ±10 ms — son interprétation des corrélations revendiquées par Creswell et al. C'est le seul canal CCC hors CMB directement testable avec des données publiques, et le nul (time-slides) est rigoureux.",
+      "observable": "Corrélation croisée de Pearson entre résidus de strain H1 et L1 blanchis, par fenêtres glissantes de 0,2 s, maximisée sur les décalages |τ|≤10 ms ; taux de fenêtres dont la corrélation max dépasse le quantile 99,9% du nul.",
+      "methode": "1) Télécharger des segments de strain O1-O3 (4096 Hz, HDF5) hors événements catalogués via les URLs publiques GWOSC (h5py/requests). 2) Blanchiment : PSD par scipy.signal.welch (fenêtres 4 s), division du spectre, retour temporel ; bandpass 35-350 Hz (scipy.signal.butter ordre 4 + filtfilt) ; notch des raies (60 Hz et harmoniques, violon). 3) Pour chaque fenêtre de 0,2 s : c(τ) = corrélation de Pearson H1(t)·L1(t+τ) pour τ∈[−10 ms, +10 ms] (np.correlate normalisée) ; retenir c_max. 4) Nul par time-slides : répéter avec L1 décalé de Δ∈{1 s, 2 s, ..., 1000 s} (le signal physique ne survit pas à >10 ms) ; distribution nulle de c_max. 5) Comparer le taux d'excès des données « zéro-lag » au nul ; un excès stable d'impulsions large-bande coïncidentes serait la signature erebon. 6) Contrôle : vérifier que les excès ne coïncident pas avec les injections hardware ni les glitches Gravity Spy (catalogue public).",
+      "modele_nul": "Hypothèse de bruit indépendant entre détecteurs : distribution de c_max obtenue par time-slides (décalages non physiques), qui préserve toutes les propriétés non gaussiennes et non stationnaires de chaque détecteur. C'est exactement le nul utilisé par LIGO pour la signification des événements.",
+      "donnees_publiques": "GWOSC (gwosc.org) : strain O1/O2/O3 en HDF5/GWF, catalogues d'événements et de glitches (Gravity Spy sur Zenodo) — tout en téléchargement direct anonyme."
+    }
+  ],
+  "datasets": [
+    {
+      "nom": "Planck 2018 (PR3) cartes CMB component-separated : SMICA, NILC, SEVEM, Commander (COM_CMB_IQU-*_2048_R3.00_full.fits)",
+      "acces": "Planck Legacy Archive https://pla.esac.esa.int (téléchargement direct) ou miroir IRSA https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/ ; lecture healpy.read_map",
+      "usage": "Cartes T (I_STOKES) et Q/U pour les signatures 1-4 ; la robustesse inter-méthodes (SMICA vs SEVEM vs 70 GHz) est un test en soi, An et al. ayant utilisé 70 GHz et Jow-Scott SMICA"
+    },
+    {
+      "nom": "Masque commun Planck 2018 (COM_Mask_CMB-common-Mask-Int_2048_R3.00.fits) et masques polarisation",
+      "acces": "PLA / miroir IRSA, FITS direct",
+      "usage": "Masquage identique des données et des simulations — composante obligatoire du modèle nul"
+    },
+    {
+      "nom": "Spectre best-fit Planck 2018 (COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt)",
+      "acces": "PLA (fichier texte, colonnes ell, D_ell TT/TE/EE) ; conversion C_ell = 2π D_ell/(ell(ell+1))",
+      "usage": "Génération des réalisations gaussiennes contraintes via hp.synfast (cœur du modèle nul)"
+    },
+    {
+      "nom": "Simulations FFP10 Planck (1000 réalisations CMB lensées + 300 réalisations de bruit propagées par méthode de séparation, dx12_v3_*_mc_*.fits)",
+      "acces": "PLA rubrique Simulations ; aussi hébergées au NERSC (portail Planck public)",
+      "usage": "Modèle nul « de luxe » incluant beam effectif, stratégie de scan, bruit anisotrope et lensing — la version la plus défendable du nul, celle que les deux camps acceptent"
+    },
+    {
+      "nom": "WMAP 9 ans, cartes de température par bande (notamment W 94 GHz) et produits dérivés",
+      "acces": "LAMBDA https://lambda.gsfc.nasa.gov/product/wmap/dr5/ (FITS HEALPix direct)",
+      "usage": "Croisement inter-expériences des positions de candidats (l'argument central restant d'An et al. est la coïncidence Planck/WMAP des 5 points les plus forts)"
+    },
+    {
+      "nom": "GWOSC : strain public LIGO/Virgo O1-O3, catalogues d'événements, jeux Gravity Spy",
+      "acces": "https://gwosc.org (HDF5/GWF, API REST, anonyme) ; Gravity Spy sur Zenodo",
+      "usage": "Signature 5 (corrélations de bruit H1-L1 / erebons) avec nul par time-slides"
+    },
+    {
+      "nom": "ACT DR6 cartes CMB haute résolution (1,4')",
+      "acces": "LAMBDA / NERSC, publiques",
+      "usage": "Extension : résoudre la sous-structure des candidats Hawking points et tester le cut-off de taille à plus haute résolution"
+    }
+  ],
+  "papiers": [
+    {
+      "ref": "Gurzadyan & Penrose 2010, arXiv:1011.3706",
+      "apport": "Claim original : cercles concentriques à faible variance dans WMAP/BOOMERanG comme traces de fusions de trous noirs de l'éon précédent (anneaux de 0,5° de largeur, jusqu'à ~6σ revendiqués)"
+    },
+    {
+      "ref": "Moss, Scott & Zibin 2011, JCAP 04:033, arXiv:1012.1305",
+      "apport": "Réfutation : des ciels gaussiens correctement simulés (spectre observé complet) contiennent exactement les mêmes cercles à faible variance ; identifie le modèle nul défectueux de G&P"
+    },
+    {
+      "ref": "Wehus & Eriksen 2011, ApJL 733:L29, arXiv:1012.1268",
+      "apport": "Réplication indépendante (χ² et filtres adaptés) : reproduit les structures de G&P dans les données mais obtient une variance bien plus grande dans des sims ΛCDM correctes — données compatibles ΛCDM ; voir aussi leur Comment arXiv:1105.1081 contre le pseudo-nul « sky twist »"
+    },
+    {
+      "ref": "Hajian 2011, ApJ 740:52, arXiv:1012.1656",
+      "apport": "Troisième réfutation indépendante de 2010 : aucun écho pré-Big-Bang dans les cercles à faible variance"
+    },
+    {
+      "ref": "Gurzadyan & Penrose 2013, Eur. Phys. J. Plus 128:22, arXiv:1302.5162",
+      "apport": "Repli sur les ensembles concentriques (triples) de cercles à faible variance + argument d'ellipticité via « torsion du ciel » ; 1134 centres dont 83% dans trois régions — l'inhomogénéité étant présentée comme compatible CCC"
+    },
+    {
+      "ref": "Bielewicz, Wandelt & Banday 2013, MNRAS 429:1376, arXiv:1207.6905",
+      "apport": "Recherche par convolution rapide (harmonique) d'anneaux à variance inhabituelle dans WMAP 7 ans : rien de significatif"
+    },
+    {
+      "ref": "DeAbreu, Contreras & Scott 2015, JCAP 12:031, arXiv:1508.05158",
+      "apport": "Réplique les triples concentriques de G&P 2013 et montre qu'ils sont présents à la même abondance dans des ciels gaussiens simulés"
+    },
+    {
+      "ref": "Meissner, Nurowski & Ruszczycki 2013, Proc. R. Soc. A 469:2155, arXiv:1207.2498 ; An, Meissner & Nurowski 2018, MNRAS 473:3251",
+      "apport": "Structures annulaires (profil à deux anneaux de poids opposés) dans WMAP (99,7%) puis Planck (99,4%) ; introduisent la statistique de queue de CDF (Meissner 2012, arXiv:1206.4000) réutilisée pour les Hawking points"
+    },
+    {
+      "ref": "An, Meissner, Nurowski & Penrose 2018-2022, arXiv:1808.01740 (v5)",
+      "apport": "Claim central : « points de Hawking » — pentes annulaires négatives à (r1,ε)=(0.01,0.02-0.03) rad à 99,98% (Planck 70 GHz, 10000 sims, FFP8.1, WMAP) ; prédit le cut-off de diamètre à 0,08 rad ; 5 positions coïncidentes Planck/WMAP"
+    },
+    {
+      "ref": "Jow & Scott 2020, JCAP 03:021, arXiv:1909.09672",
+      "apport": "Réplication exacte sur SMICA 2018 (reproduit le 99,98%) puis marginalisation sur 52 échelles d'anneaux : PTE 13% (~1σ) — le look-elsewhere annule le signal ; 1/3 du signal vient d'un seul point (4,8σ, l,b=137,8°,78,3°) ; pas de contrepartie E-mode ; clustering compatible gaussien"
+    },
+    {
+      "ref": "Fernández-Cobos, Marcos-Caballero & Martínez-González 2020, arXiv:2004.14435",
+      "apport": "Test indépendant par dérivées radiales (Nside=1024, intensité et polarisation Planck) : aucun motif circulaire CCC, petites et grandes échelles"
+    },
+    {
+      "ref": "Lopez et al. 2021, arXiv:2105.03990",
+      "apport": "Recherche par apprentissage automatique (jeu d'entraînement de points de Hawking synthétiques, ~95% de rappel) sur 70 GHz/SEVEM/SMICA/Commander : aucune structure annulaire significative"
+    },
+    {
+      "ref": "Bodnia, Isenbaev, Colburn, Swearngin & Bouwmeester 2022 (v3 2024), arXiv:2208.06021",
+      "apport": "HawkingNet (ResNet18, open source) + réanalyse haute résolution : les régions à « nombreux cercles de faible variance » sont des artefacts de quelques pixels brillants ; après nettoyage, ni cercles ni points de Hawking significatifs (modèle d'amplitude gaussienne ~1°)"
+    },
+    {
+      "ref": "Penrose 2017, arXiv:1707.04169",
+      "apport": "Canal hors-CMB : les erebons (matière noire CCC, ~10⁻⁵ g) se désintégreraient en impulsions gravitationnelles corrélées entre détecteurs LIGO — interprétation des corrélations de bruit de Creswell et al. (elles-mêmes contestées ensuite)"
+    },
+    {
+      "ref": "Meissner & Penrose 2025, arXiv:2503.24263",
+      "apport": "Revue « The Physics of CCC » : maintient le 99,98%, introduit une époque dominée par les ondes gravitationnelles (GWE) après le crossover pour expliquer des spots ~2× trop grands, et une loi de conservation masse-énergie au crossover reliant température des spots et masses d'amas ; ne traite pas le look-elsewhere"
+    },
+    {
+      "ref": "Tod 2012, GRG 44:2933, arXiv:1107.1421 ; Nelson & Wilson-Ewing 2011, PRD 84:043508, arXiv:1104.3688",
+      "apport": "Cadre théorique des cercles : taille angulaire maximale ~40°, et démonstration que d'autres cosmologies pré-Big-Bang (rebond LQC) prédisent des cercles similaires — la signature n'est pas exclusive à la CCC"
+    }
+  ],
+  "falsifiabilite": "RÉELLEMENT TESTABLE AUJOURD'HUI (avec healpy + données publiques) : (1) l'existence d'un excès de spots/anneaux à gradient radial ou à faible variance dans les cartes Planck par rapport à des ciels gaussiens contraints — c'est un test statistique propre, entièrement reproductible, et son verdict actuel est négatif dès que le look-elsewhere est marginalisé (PTE ≥ 13%) ; (2) la coïncidence de positions Planck/WMAP des candidats (l'argument résiduel le plus fort d'An et al., jamais quantifié indépendamment avec un nul tenant compte du fait que les deux cartes partagent le MÊME ciel CMB — les fluctuations gaussiennes communes produisent automatiquement des coïncidences : c'est un test décisif et faisable) ; (3) le cut-off de taille angulaire à 0,08 rad et l'uniformité des tailles (prédiction quantitative de Meissner-Penrose 2025, falsifiable par comparaison de distributions) ; (4) l'absence de contrepartie en polarisation E aux positions candidates ; (5) les corrélations de bruit inter-détecteurs LIGO (erebons) avec nul par time-slides. NON TESTABLE ACTUELLEMENT : le crossover conforme lui-même, le « mass fade-out », l'identité des erebons (pas de taux de désintégration ni de spectre d'impulsion prédits quantitativement), et le spectre primordial CCC (aucun calcul publié de C_ell ou de n_s dérivé de la dynamique de l'éon précédent — la CCC ne peut donc pas être confrontée au fit global Planck comme l'est l'inflation). PROBLÈME ÉPISTÉMOLOGIQUE CENTRAL : la prédiction observationnelle de la CCC a changé trois fois après chaque réfutation (cercles à faible variance → triples concentriques → points de Hawking → spots « 2× trop grands » expliqués a posteriori par la GWE en 2025), et l'échelle exacte des signatures n'a jamais été fixée avant l'analyse — ce qui rend chaque claim individuel falsifiable (et de fait non confirmé), mais la théorie globale difficilement falsifiable au sens strict. Un module AION honnête doit donc : (a) pré-enregistrer les échelles testées, (b) imposer la marginalisation look-elsewhere par construction (max-statistique par réalisation), (c) publier le pipeline appliqué identiquement aux données et au nul. Les données futures (ACT DR6 déjà public, Simons Observatory, LiteBIRD pour les B-modes, CMB-S4) permettront de retester à plus haute résolution, mais aucune prédiction CCC chiffrée n'existe encore pour ces canaux.",
+  "claims_a_verifier": [
+    "Jow & Scott (JCAP 2020) reproduisent le 99,98% d'An et al. sur SMICA 2018, mais la marginalisation sur 52 échelles d'anneaux fait tomber la significativité des points de Hawking à PTE 13% (~1σ), et environ un tiers du signal provient d'un seul point à 4,8σ en (l,b)=(137,8°,78,3°).",
+    "Aucune réanalyse indépendante publiée entre Bodnia et al. (v3, janvier 2024) et juin 2026 ne confirme les points de Hawking, et la revue Meissner-Penrose 2025 (arXiv:2503.24263) ne répond pas explicitement à la critique du look-elsewhere tout en ajoutant une explication a posteriori (époque d'ondes gravitationnelles) pour des spots deux fois plus grands que prévu.",
+    "Les trois réfutations indépendantes de 2011 (Moss-Scott-Zibin, Wehus-Eriksen, Hajian) établissent que les cercles à faible variance de Gurzadyan-Penrose 2010 proviennent d'un modèle nul défectueux (spectre de puissance simulé inapproprié), et Bodnia et al. 2022-2024 montrent en plus que des pixels brillants isolés créent artificiellement des régions à nombreux cercles de faible variance.",
+    "L'argument de coïncidence des 5 positions les plus fortes entre Planck 70 GHz et WMAP (An et al. v5) n'a jamais été évalué contre le modèle nul approprié, c'est-à-dire en tenant compte du fait que les deux expériences observent le même ciel CMB et que des extrêmes gaussiens communs coïncident nécessairement."
+  ],
+  "verdicts": [
+    {
+      "claim": "« Jow & Scott (JCAP 2020) reproduisent le 99,98% d'An et al. sur SMICA 2018, mais la marginalisation sur 52 échelles d'anneaux fait tomber la significativité des points de Hawking à PTE 13% (~1σ), et environ un tiers du signal provient d'un seul point à 4,8σ en (l,b)=(137,8°,78,3°). »",
+      "verdict": "confirme",
+      "justification": "Chaque élément de l'affirmation a été vérifié contre le texte intégral de Jow & Scott (arXiv:1909.09672v2, JCAP 03 (2020) 021). (1) Carte et reproduction : ils utilisent la carte Planck 2018 SMICA (fichier COM_CMB_IQU-smica_2048_R3.00_full.fits) et écrivent « Repeating the analysis performed by An et al. on the Planck 2018 SMICA map [...] we observe an excess of Hawking points with a confidence of greater than 99.9% [...] we do find results in agreement with An et al. » — nuance mineure : avec leurs 1000 simulations ils bornent la PTE à <0,1% ; les valeurs précises 99,98%/99,99% proviennent des 10 000 simulations d'An et al. (sur la carte 70 GHz), mais l'accord est explicite. (2) Marginalisation : « In total we marginalize over 52 scales » (9 rayons r1 × 8 largeurs ε, en excluant r1+ε>0,08 rad), donnant « F⁻(A⁻dat.) = 0.87, or a PTE of 13% », soit « only an 87% confidence level (i.e., little more than 1σ) » ; les auteurs précisent que 13% est une limite inférieure (élargir la plage d'échelles augmenterait la PTE). (3) Point unique : « about a third of the signal at these scales comes from the single most significant points » (A⁻ passe de 8,46 à 5,50 et de 6,25 à 4,13 en omettant le point le plus significatif), et ce point a « a significance of 4.8σ and location (θ,φ) = (0.204, 2.405), or (l,b) = (137.8°, 78.3°) in Galactic coordinates » — il coïncide avec le 2e point d'An et al. (Table II, (θ,φ)=(0.204, 2.405)). Recherche adversariale de contre-arguments : (a) An, Meissner, Nurowski & Penrose ont publié leur version finale (MNRAS 495, 3403, 2020 ; arXiv:1808.01740v5, août 2022) SANS citer Jow & Scott ni répondre à la critique du look-elsewhere effect ; leur défense implicite (coupure angulaire à 0,08 rad prédite par CCC, cohérence Planck/WMAP/FFP8.1) ne traite pas la marginalisation sur les échelles ; (b) la réanalyse indépendante de Bodnia et al. (JCAP 05 (2024) 009, arXiv:2208.06021), incluant l'outil d'apprentissage automatique HawkingNet, ne trouve aucune évidence statistiquement significative de points de Hawking, corroborant Jow & Scott ; (c) aucune réplication positive ni réfutation de Jow & Scott n'a été trouvée dans la littérature jusqu'à 2026. Seules nuances relevées : la légère imprécision « reproduisent le 99,98% » (ils confirment >99,9% avec 1000 simulations et citent le 99,98% d'An et al.), et une incohérence interne mineure du papier sur l'échelle exacte ((0.01,0.02) vs (0.01,0.03)) associée au point à 4,8σ — sans incidence sur l'affirmation. L'affirmation survit donc à la tentative de réfutation.",
+      "sources": [
+        "https://arxiv.org/abs/1909.09672 (Jow & Scott, « Re-evaluating evidence for Hawking points in the CMB », JCAP 03 (2020) 021 — texte intégral vérifié : SMICA 2018, 52 échelles, PTE 13%, point 4,8σ à (l,b)=(137,8°,78,3°), « about a third of the signal »)",
+        "https://ui.adsabs.harvard.edu/abs/2020JCAP...03..021J/abstract",
+        "https://arxiv.org/abs/1808.01740 (An, Meissner, Nurowski & Penrose, « Apparent evidence for Hawking points in the CMB Sky » — v5 août 2022 vérifiée : 99,98%, Table II avec (θ,φ)=(0.204,2.405), aucune citation de Jow & Scott)",
+        "https://academic.oup.com/mnras/article/495/3/3403/5838759 (version publiée MNRAS 495, 3403, 2020)",
+        "https://arxiv.org/abs/2208.06021 (Bodnia et al., « The quest for CMB signatures of Conformal Cyclic Cosmology » — réanalyse indépendante, résultat nul)",
+        "https://iopscience.iop.org/article/10.1088/1475-7516/2024/05/009 (Bodnia et al., JCAP 05 (2024) 009)"
+      ]
+    },
+    {
+      "claim": "Aucune réanalyse indépendante publiée entre Bodnia et al. (v3, janvier 2024) et juin 2026 ne confirme les points de Hawking, et la revue Meissner-Penrose 2025 (arXiv:2503.24263) ne répond pas explicitement à la critique du look-elsewhere tout en ajoutant une explication a posteriori (époque d'ondes gravitationnelles) pour des spots deux fois plus grands que prévu.",
+      "verdict": "confirme",
+      "justification": "L'affirmation survit à une tentative honnête de réfutation menée par quatre voies indépendantes. PARTIE 1 : la date de Bodnia et al. v3 est vérifiée (arXiv:2208.06021v3, 25 janvier 2024, publié JCAP 05 (2024) 009 ; résultat nul via HawkingNet). La recherche plein texte arXiv sur « Hawking point(s) » ne retourne aucun nouveau papier observationnel entre janvier 2024 et juin 2026 — seuls résultats CMB : An et al. 2018 (détection revendiquée), Jow & Scott 2019 (réfutation, excès à 87 % de confiance seulement après marginalisation sur la taille des anneaux), Lopez et al. 2021/2023 (recherche d'anneaux, résultat nul), Bodnia et al. 2024 (nul) et la revue Meissner-Penrose 2025 (théorique, sans nouvelle analyse de données). INSPIRE-HEP ne recense que 2 citations de Bodnia et al. (Nurowski 2025 ; Yoonesyaan & Riazi 2025), toutes théoriques, et 8 citations de An et al. depuis 2024, aucune n'étant une réanalyse CMB. Semantic Scholar confirme (5 citations de Bodnia, toutes théoriques/philosophiques ; 7 citations post-2024 de An et al., idem). Aucune recherche de points de Hawking sur les données récentes ACT DR6 ou SPT-3G n'a été trouvée. Toutes les analyses indépendantes existantes (Jow & Scott 2020 ; Lopez et al. 2023 ; Bodnia et al. 2024) sont des résultats nuls. PARTIE 2 : vérifiée par extraction du texte intégral du PDF arXiv:2503.24263 (v1 unique, 31 mars 2025, non publié en revue) : zéro occurrence de « look-elsewhere », « a posteriori », « Jow », « Scott », « Bodnia » ou « HawkingNet » ; la bibliographie (27 références) ne cite aucun papier critique ; la revue réaffirme la « strong evidence » et le niveau de confiance de 99,98 % de An et al. 2020 [réf. 6] sans mentionner les critiques statistiques. L'abstract affirme : « the actual angular diameter of the Hawking spots seen in our CMB, which is about twice what should have been expected, is associated to the presence of GWE just after the crossover », et le texte précise que la durée conforme de la GWE (η_G ≈ 2,0×10¹⁶ s) est « to be determined from observations », c'est-à-dire ajustée pour reproduire le rayon observé des spots (0,03–0,04 rad) — structure typique d'une accommodation a posteriori (l'anomalie de taille ayant été signalée par Alan Guth, réf. [10] du papier). CONTRE-ARGUMENTS ET NUANCES TROUVÉS : (1) la qualification « a posteriori » mérite nuance — la GWE est présentée dans la revue comme un mécanisme physique de transition entre éons motivé indépendamment (lissage du crossover), et non uniquement inventé pour la taille des spots ; seule la calibration de η_G est ajustée sur l'observation ; (2) la revue cite bien un groupe externe (Fernández-Cobos et al. 2020, MNRAS 499, 1300, « see also [20] table 3 ») pour les rayons des spots, mais sans discuter ses conclusions ni les critiques ; (3) un essai non évalué par les pairs sur ResearchGate (« Was Roger Penrose Correct All Along? », nov. 2025) discute la controverse mais ne présente aucune nouvelle analyse de données ; (4) la partie 1 reste une affirmation d'absence : trois bases indépendantes concordent, mais une publication dans un支 canal obscur ne peut être totalement exclue. Aucun de ces points ne réfute l'affirmation, qui est donc confirmée.",
+      "sources": [
+        "https://arxiv.org/abs/2503.24263 (Meissner & Penrose 2025, texte intégral extrait et analysé ; v1 unique du 31/03/2025)",
+        "https://arxiv.org/abs/2208.06021 (Bodnia et al., historique des versions : v3 du 25/01/2024)",
+        "https://iopscience.iop.org/article/10.1088/1475-7516/2024/05/009 (version publiée JCAP de Bodnia et al. 2024)",
+        "https://arxiv.org/abs/1909.09672 (Jow & Scott, Re-evaluating evidence for Hawking points in the CMB — critique look-elsewhere, 87% CL)",
+        "https://arxiv.org/abs/1808.01740 (An, Meissner, Nurowski, Penrose — détection revendiquée, MNRAS 495, 3403, 2020)",
+        "https://arxiv.org/abs/2105.03990 (Lopez et al., Searching for ring-like structures in the CMB, MNRAS 519, 922 — résultat nul)",
+        "https://academic.oup.com/mnras/article/495/3/3403/5838759",
+        "https://inspirehep.net/api/literature?q=refersto recid 2135539 (2 citations de Bodnia et al., aucune réanalyse CMB)",
+        "https://inspirehep.net/api/literature?q=refersto recid 1685169 and de >= 2024-01-01 (8 citations de An et al. depuis 2024, aucune réanalyse CMB)",
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2208.06021/citations (vérification croisée Semantic Scholar)",
+        "http://export.arxiv.org/api/query?search_query=all:\"Hawking point\" (recherche plein texte arXiv, aucun papier observationnel 2024-2026)",
+        "https://physicsworld.com/a/new-evidence-for-cyclic-universe-claimed-by-roger-penrose-and-colleagues/"
+      ]
+    },
+    {
+      "claim": "Les trois réfutations indépendantes de 2011 (Moss-Scott-Zibin, Wehus-Eriksen, Hajian) établissent que les cercles à faible variance de Gurzadyan-Penrose 2010 proviennent d'un modèle nul défectueux (spectre de puissance simulé inapproprié), et Bodnia et al. 2022-2024 montrent en plus que des pixels brillants isolés créent artificiellement des régions à nombreux cercles de faible variance.",
+      "verdict": "confirme",
+      "justification": "L'affirmation survit à une recherche active de réfutation. (1) Les trois analyses indépendantes de décembre 2010, publiées en 2011 — Moss, Scott & Zibin (arXiv:1012.1305), Wehus & Eriksen (arXiv:1012.1268) et Hajian (arXiv:1012.1656) — ont chacune montré que des cercles concentriques de faible variance apparaissent au même taux dans des simulations gaussiennes ΛCDM correctement construites : la significativité >6σ revendiquée par Gurzadyan-Penrose provenait d'un modèle nul défectueux. Moss-Scott-Zibin diagnostiquent précisément un spectre de puissance simulé inapproprié (équivalant à du bruit blanc non corrélé en espace de pixels) ; nuance mineure : Hajian insiste plutôt sur la non-modélisation du bruit anisotrope de WMAP — les deux relèvent bien d'un « modèle nul défectueux ». (2) Bodnia et al. (arXiv:2208.06021, v1 août 2022, v3 janvier 2024, préparé pour JCAP) confirment exactement la seconde partie : des taches de quelques pixels anormalement brillants OU sombres (nuance : pas seulement brillants) « conduisent erronément à des régions avec de nombreux cercles de faible variance » ; après suppression de ces artefacts, aucun cercle significatif ne subsiste. Contre-arguments examinés : Gurzadyan & Penrose ont maintenu leurs résultats (arXiv:1012.1486 ; arXiv:1104.5675 ; EPJ Plus 2013, arXiv:1302.5162), arguant que les simulations gaussiennes des critiques manquaient les structures inhomogènes réelles — réfuté point par point par Eriksen & Wehus (arXiv:1105.1081). Meissner, Nurowski & Ruszczycki (Proc. R. Soc. A 2013) ont revendiqué des structures annulaires à 99,7% de confiance, et An, Meissner & Nurowski (2018, Planck) à 99,4% ; mais les réanalyses indépendantes ultérieures (DeAbreu, Contreras & Scott 2015, JCAP : structures « entièrement cohérentes avec le modèle standard » ; Jow & Scott 2020 pour les points de Hawking) n'ont trouvé aucune significativité, et Bodnia et al. expliquent les régions riches en cercles par les artefacts de pixels. Aucune publication 2024-2026 réhabilitant les cercles GP ou contestant Bodnia et al. n'a été trouvée. Le seul désaccord persistant émane des proposants originaux de la CCC, dont les contre-analyses ont elles-mêmes été réfutées par des groupes indépendants ; le consensus de la communauté CMB est sans ambiguïté. Note : Bodnia et al. précisent que l'absence de signature n'invalide pas la CCC elle-même — mais l'affirmation vérifiée ne porte que sur le statut des cercles, pas sur la théorie.",
+      "sources": [
+        "https://arxiv.org/abs/1012.1305",
+        "https://arxiv.org/abs/1012.1656",
+        "https://academic.oup.com/mnras/article/429/2/1376/1040499",
+        "https://arxiv.org/abs/2208.06021",
+        "https://arxiv.org/abs/1012.1486",
+        "https://arxiv.org/abs/1104.5675",
+        "https://arxiv.org/abs/1105.1081",
+        "https://link.springer.com/article/10.1140/epjp/i2013-13022-4",
+        "https://arxiv.org/abs/1508.05158",
+        "https://academic.oup.com/mnras/article/495/3/3403/5838759",
+        "https://arxiv.org/abs/1909.09672"
+      ]
+    },
+    {
+      "claim": "L'argument de coïncidence des 5 positions les plus fortes entre Planck 70 GHz et WMAP (An et al. v5) n'a jamais été évalué contre le modèle nul approprié, c'est-à-dire en tenant compte du fait que les deux expériences observent le même ciel CMB et que des extrêmes gaussiens communs coïncident nécessairement.",
+      "verdict": "confirme",
+      "justification": "Recherche adversariale exhaustive (graphe de citations INSPIRE : 31 citants ; Semantic Scholar : 37 ; recherche plein-texte arXiv « Hawking points » ; recherches web jusqu'à juin 2026). Faits établis : (1) An et al. (arXiv:1808.01740, MNRAS 495:3403) affirment bien, à partir de la v4 (mars 2020) et dans la v5 (août 2022), que « the five strongest anomalous regions of the Planck map were found to occupy precisely the same locations as five of the strongest locations found in the WMAP data », en arguant que les propriétés de bruit très différentes des deux instruments rendent une origine de bruit « exceedingly unlikely ». Leur seule validation statistique WMAP compare la carte réelle à 1000 simulations gaussiennes INDÉPENDANTES (Tables IV-V de la v5) ; la statistique de coïncidence des positions elle-même n'est jamais testée contre un nul à ciel partagé (même réalisation CMB + bruits indépendants Planck/WMAP), sous lequel la coïncidence des extrêmes est attendue même pour un ciel purement gaussien ΛCDM. (2) Aucune critique publiée n'effectue cette évaluation : Jow & Scott (JCAP 03(2020)021, version finale janvier 2020) précèdent l'ajout de l'argument WMAP et ne mentionnent WMAP qu'en bibliographie ; Fernández-Cobos et al. (2020), Lopez et al. (2021) n'analysent que Planck ; Bodnia et al. (2022) analysent Planck et WMAP mais ne traitent pas la coïncidence inter-expériences ; aucun article 2023-2026 ne le fait. CONTRE-ARGUMENTS TROUVÉS (nuances) : (a) Jow & Scott montrent que l'ajout des cartes de demi-différence de bruit Planck ne modifie pas la distribution de la statistique — le signal est dominé par le ciel, ce qui sape implicitement la valeur probante de la coïncidence (elle ne réfute que l'hypothèse « pur bruit », pas l'hypothèse gaussienne), mais sans évaluation explicite de l'argument des 5 positions ; (b) la logique « même ciel » a été appliquée quantitativement au débat antérieur des cercles concentriques de Gurzadyan-Penrose (Moss, Scott & Zibin 2011 ; Wehus & Eriksen 2011 ; DeAbreu, Contreras & Scott 2015, qui retrouvent les mêmes structures dans WMAP et Planck et les jugent compatibles avec ΛCDM gaussien) — le point conceptuel existe donc dans la littérature adjacente, mais pas appliqué à l'argument spécifique d'An et al. v5 ; (c) Tod (2022) note que « l'occurrence des cercles et des points est généralement admise par toutes les parties » et que le débat porte sur la significativité, ce qui corrobore le cadre de l'affirmation ; (d) limite épistémique : une affirmation d'inexistence ne peut être prouvée absolument, mais la littérature « Hawking points » est restreinte (≈6 articles observationnels) et a été couverte intégralement. L'affirmation survit donc à la tentative de réfutation : aucun travail publié n'a quantifié la probabilité de coïncidence des 5 positions les plus fortes sous le nul approprié à ciel partagé.",
+      "sources": [
+        "https://arxiv.org/abs/1808.01740 (An, Meissner, Nurowski, Penrose, v1-v5 ; v5 du 9 août 2022, sections 4-5 et Tables II/IV/V)",
+        "https://academic.oup.com/mnras/article/495/3/3403/5838759 (version publiée MNRAS 495, 3403, 2020)",
+        "https://arxiv.org/abs/1909.09672 (Jow & Scott, JCAP 03 (2020) 021, « Re-evaluating evidence for Hawking points in the CMB » ; v2 janvier 2020, test bruit demi-différence p.3-4)",
+        "https://arxiv.org/abs/2004.14435 (Fernández-Cobos, Marcos-Caballero & Martínez-González 2020, dérivées radiales, résultat nul sur Planck uniquement)",
+        "https://arxiv.org/abs/2105.03990 (Lopez et al. 2021, recherche de structures annulaires, Planck uniquement)",
+        "https://arxiv.org/abs/2208.06021 (Bodnia et al., JCAP, « The quest for CMB signatures of Conformal Cyclic Cosmology », HawkingNet, pas d'évaluation de la coïncidence inter-expériences)",
+        "https://arxiv.org/abs/2202.10864 (Tod 2022, « Some questions about Conformal Cyclic Cosmology », section 5)",
+        "https://arxiv.org/abs/2503.24263 (Meissner & Penrose 2025, « The Physics of Conformal Cyclic Cosmology », purement théorique)",
+        "https://arxiv.org/abs/1012.1305 (Moss, Scott & Zibin 2011, nul approprié pour les cercles concentriques — littérature adjacente)",
+        "DeAbreu, Contreras & Scott 2015, JCAP 12 (2015) 031 (mêmes structures circulaires dans WMAP et Planck, compatibles ΛCDM — littérature adjacente)",
+        "Citations INSPIRE recid 1685169 (31 articles citants vérifiés) et Semantic Scholar arXiv:1808.01740 (37 citants)",
+        "Recherche plein-texte arXiv API « Hawking points » (juin 2026) : aucun article 2023-2026 ne réévalue l'argument de coïncidence"
+      ]
+    }
+  ]
+}

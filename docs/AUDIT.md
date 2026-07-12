@@ -320,3 +320,39 @@ devenir une campagne de mesure plutôt qu'un banc de test.
 - Wu et al., *Observational challenges to holographic and Ricci dark energy … ACT DR6 and DESI DR2*, 2025/2026 — [arXiv:2509.02945](https://arxiv.org/abs/2509.02945)
 - Zenil et al., *Assembly Theory … Reduced to Shannon Entropy … LZ compression*, PLOS Complex Systems 2024 — [arXiv:2408.15108](https://arxiv.org/abs/2408.15108)
 - *Constraints on … Dissipative Cosmological Memory from BAO (BOSS + DESI 2024) and Pantheon+*, 2026 — [arXiv:2606.00227](https://arxiv.org/html/2606.00227)
+
+---
+
+## F. Suivi des recommandations — 2026-07-12
+
+Traçabilité des verdicts (la règle que ce dépôt s'impose) : état de chaque
+item du tableau D après la session d'implémentation du 12 juillet 2026.
+
+| # | Item | État | Détail |
+|---|------|------|--------|
+| 1 | Modules Q1/Q2/Q6 absents | **RÉSOLU** | `cosmology/ccc.py` (scan Hawking + look-elsewhere natif + `coincidence_test` Planck/WMAP), `cosmology/blackholes.py` (théorème des aires + postérieure Smolin), `experiments/dimensionality.py`, `metrics/embodiment.py` — chacun avec tests calibrés (contrôles +/−) |
+| 2 | Bug de signe dans `stochastic_interaction_phi` | **RÉSOLU** | Réimplémenté en somme d'entropies conditionnelles (interaction stochastique d'Ay/Barrett-Seth, ≥ 0 par construction, MIP sur bipartitions) ; le système couplé du test donne +1,99 comme attendu ; tests métamorphiques ajoutés (non-négativité, indépendance → ≈ 0) |
+| 3 | Tests absents pour `predictive.py` / `holography.py` | **RÉSOLU** | `tests/test_holography.py` (7 tests) et `tests/test_predictive.py` (12 tests), contrôles calibrés avec les injecteurs existants ; au passage, biais subtil corrigé dans le rho leave-one-out de `bayesian_retro_predictive` (paires lag-1 artificielles à travers le trou du pli) |
+| 4 | Écart promesse/réalité dans la doc | **RÉSOLU** (par le code) | Les modules que README/THEORY décrivaient sont désormais tous implémentés et testés ; `examples/extended_tour.py` fournit la démonstration exécutable hors-ligne |
+| 5 | Glissement sémantique (noms) | **OUVERT** | Géré par claim ladders, jamais clos par construction |
+| 6 | `git_tag` n'automatise pas le tag | **RÉSOLU** | `prereg.create_git_tag` crée réellement le tag annoté (immutabilité : jamais de déplacement), testé sur dépôt jetable |
+| 7 | Pouvoir discriminant faible (Q1/Q4/Q6) | **OUVERT** | Assumé et documenté dans les claim ladders des nouveaux modules |
+| 8 | Plancher PTE à n_surrogates=200 | **OUVERT** | À augmenter en mode confirmatoire (décision de campagne, pas de code) |
+
+Toujours vrai après cette session : **aucun prereg gelé, aucun passage sur
+données réelles** — le dépôt reste en phase construction d'instrument, mais
+l'instrument est maintenant complet (6/6 questions codées, suite verte).
+
+**Revue adversariale pré-commit (2026-07-12, Opus)** — 2 corrections majeures
+appliquées : (M1) le nul de `coincidence_test` est désormais tiré dans
+l'EMPREINTE du masque (nouveau paramètre `mask`) — sans quoi deux jeux de
+candidats indépendants confinés au même footprint étaient déclarés
+coïncidents (PTE 5e-4 mesurée sur un cas sans aucune association réelle) ;
+(M2) `stochastic_interaction_phi` est robuste aux canaux exactement
+colinéaires (covariance singulière → renvoyait ±inf) et valide `lag`.
+Gardes ajoutés : `n_sims >= 3` dans `ring_variance_scan`, dénominateur
+quasi dégénéré rejeté dans `ring_slopes`. Les asymétries résiduelles de la
+normalisation leave-one-out de `hawking_point_scan` ont été MESURÉES de
+direction conservatrice (PTE des données biaisée vers le haut, jamais de
+faux positif induit) et sont documentées dans le code. Trois tests de
+régression couvrent M1/M2.

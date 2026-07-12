@@ -1,0 +1,228 @@
+{
+  "claims_a_verifier": [
+    "Le fit holographique sur Planck (l>=30) donne chi2=824.0 contre 824.5 pour LambdaCDM power-law (Afshordi et al., PRL 118, 041301), soit une egalite statistique — mais l'interpretation 'competitif avec LambdaCDM' est contestee car le modele echoue sous l<30 ou la QFT duale devient non-perturbative, et il n'y a pas eu de refit complet sur Planck PR4/ACT DR6 depuis.",
+    "L'energie sombre holographique originale (cutoff = horizon des evenements futur, modele de Li 2004) est exclue par ACT DR6 + DESI DR2 + DESY5 (arXiv:2509.02945, evidence bayesienne defavorable, tension >10 sigma pour la variante Ricci) — preprint recent de 2025, possiblement conteste par les groupes qui soutiennent que HDE allege la tension de Hubble.",
+    "Le resultat rotationnel final du Holometer (Richardson et al., PRL 126, 241301, 2021) contraint eta < 0.25 t_Planck et la version translationnelle a ete exclue a 4.6 sigma (Chou et al., PRL 117, 111102) — mais la portee de ces exclusions est contestee : elles tuent les modeles specifiques de Hogan, pas le principe holographique en general (le modele Verlinde-Zurek 'geontropique' predit un spectre different, teste par GQuEST seulement a partir de ~2026).",
+    "Pour le champ de densite LambdaCDM quasi-gaussien, l'information mutuelle entre une region et son complement suit une loi d'aire I proportionnelle a L^2 (avec corrections logarithmiques possibles dues aux correlations a longue portee du spectre P(k)) — extrapolation theorique des resultats de Wolf-Verstraete-Hastings-Cirac pour les etats thermiques, jamais verifiee numeriquement sur des catalogues de galaxies reels ; c'est precisement ce que le module AION devrait etablir."
+  ],
+  "datasets": [
+    {
+      "nom": "BOSS DR12 LSS catalogs (CMASS/LOWZ + randoms)",
+      "acces": "https://data.sdss.org/sas/dr12/boss/lss/ — fichiers FITS publics (galaxy_DR12v5_CMASS_North.fits.gz, random0_DR12v5_CMASS_North.fits.gz), telechargement direct, lisibles avec astropy.io.fits",
+      "usage": "Catalogue 3D de reference pour l'entropie de comptage en spheres, l'information mutuelle et le scaling volume/aire ; les randoms definissent le masque et le modele nul Poisson"
+    },
+    {
+      "nom": "MultiDark-Patchy mocks DR12",
+      "acces": "https://data.sdss.org/sas/dr12/boss/lss/dr12_multidark_patchy_mocks/ — 2048 catalogues simules publics reproduisant la geometrie CMASS",
+      "usage": "Modele nul LambdaCDM complet (variance d'echantillonnage incluse) pour les statistiques d'entropie/information"
+    },
+    {
+      "nom": "DESI DR1 LSS clustering catalogs",
+      "acces": "https://data.desi.lbl.gov/public/dr1/survey/catalogs/ — public depuis 2025, FITS (LRG/ELG/QSO + randoms)",
+      "usage": "Replication independante des scalings d'information a plus grand volume et plus haut redshift"
+    },
+    {
+      "nom": "Planck 2018 spectres CMB + covariance (plik-lite / binned TT)",
+      "acces": "Planck Legacy Archive https://pla.esac.esa.int (COM_PowerSpect_CMB-TT-binned_R3.01.txt et matrice de covariance, texte/FITS)",
+      "usage": "Refit du spectre primordial holographique vs power-law (signature 4)"
+    },
+    {
+      "nom": "Pantheon+SH0ES (1701 SNe Ia)",
+      "acces": "https://github.com/PantheonPlusSH0ES/DataRelease — distances + covariance complete en texte",
+      "usage": "Contraindre H(z) du modele HDE de Li vs LambdaCDM (signature 3)"
+    },
+    {
+      "nom": "DESI DR2 BAO distance measurements",
+      "acces": "Tables publiees dans arXiv:2503.14738 (DESI DR2 VI) ; valeurs D_V/r_d, D_M/r_d, D_H/r_d par bin de redshift recopiables en numpy",
+      "usage": "Second jeu de contraintes pour le test HDE vs LambdaCDM"
+    },
+    {
+      "nom": "Quijote simulations",
+      "acces": "https://quijote-simulations.readthedocs.io — snapshots N-corps et champs de densite publics via Globus (44 100 simulations)",
+      "usage": "Calibration du scaling d'information mutuelle dans un LambdaCDM controle sans masque, et tests de sensibilite aux parametres cosmologiques"
+    },
+    {
+      "nom": "SDSS MPA-JHU galaxy properties (masses stellaires)",
+      "acces": "https://www.sdss4.org/dr17/spectro/galaxy_mpajhu/ — galSpecExtra.fits public",
+      "usage": "Recensement d'entropie : masses stellaires vers masses de trous noirs (relation M_BH–M_bulge) vers S_BH par sphere (signature 5)"
+    },
+    {
+      "nom": "GWOSC strain data (LIGO O3/O4)",
+      "acces": "https://gwosc.org — HDF5 publics, lecture h5py ou gwpy",
+      "usage": "PSD simple-detecteur et coherence H1-L1 pour borner les modeles de bruit holographique translationnel (signature 5 bis, avec caveats)"
+    }
+  ],
+  "etat_de_l_art": "Le socle théorique est solide : la borne de Bekenstein (1981) est devenue un théorème de QFT via la positivité de l'entropie relative (Casini 2008), la borne covariante de Bousso (1999) est démontrée semi-classiquement, et AdS/CFT (Maldacena 1997) avec la formule de Ryu-Takayanagi constitue la réalisation la plus précise du principe de 't Hooft (1993) et Susskind (1995). Mais tout cela vaut pour des espaces anti-de Sitter : pour notre univers (quasi-de Sitter), il n'existe aucun dual holographique consensuel — dS/CFT, l'holographie du patch statique et les modèles DSSYK (2022-2026) restent spéculatifs.\n\nCôté tests, le bilan 2025-2026 est contrasté. (1) Le Holometer du Fermilab a exclu le bruit holographique translationnel de Hogan à 4,6σ (PRL 117, 111102, 2016), contraint le bruit de cisaillement (CQG 2017) puis les fluctuations rotationnelles à η < 0,25 t_Planck (PRL 126, 241301, 2021) : les modèles spécifiques de Hogan sont morts, mais pas le paradigme — le modèle « géontropique » de Verlinde-Zurek prédit un signal différent que GQuEST (Caltech/Fermilab, PRX 2025, en construction) testera. (2) La cosmologie holographique d'Afshordi-Skenderis (PRL 2017) reste le test cosmologique le plus sérieux : son spectre primordial non-power-law fit Planck aussi bien que ΛCDM pour l≥30 (χ²: 824,0 vs 824,5), mais échoue à bas l ; statistiquement c'est un match nul, pas une victoire. (3) L'énergie sombre holographique (Li 2004) est en grande difficulté : les analyses ACT DR6 + DESI DR2 + supernovae de 2025 défavorisent bayésiennement les versions originales (tension >10σ pour la variante Ricci), même si DESI préfère bien une énergie sombre dynamique (~4σ). (4) Les lois d'aire de l'information mutuelle, prouvées pour les états thermiques quantiques (Wolf et al. 2008) et mesurées en laboratoire (Tajik et al., Nature Physics 2023), s'étendent aux entropies classiques (Haas 2024) — c'est la passerelle honnête vers les données astronomiques : on peut mesurer si l'information des catalogues de galaxies est extensive (volume, prédiction ΛCDM) ou dominée par la surface, sans jamais prétendre tester la borne fondamentale, sous-saturée d'un facteur ~10^18 (Egan-Lineweaver 2010).",
+  "falsifiabilite": "RÉELLEMENT TESTABLE AUJOURD'HUI : (1) les modèles concrets de bruit holographique dans les interféromètres — déjà falsifiés pour les classes translationnelle (4,6σ), cisaillement et rotationnelle par le Holometer ; la variante Verlinde-Zurek sera testée par GQuEST (~2026-2028), c'est de la science falsifiable exemplaire ; (2) le spectre primordial holographique d'Afshordi-Skenderis vs power-law inflationnaire — test fait, verdict : égalité statistique sur l≥30, défaite à bas l ; réimplémentable sur données Planck publiques ; (3) l'énergie sombre holographique (H(z) modifié) vs SNe+BAO — testée, version originale défavorisée par DESI DR2/ACT DR6 ; (4) l'extensivité de l'information de configuration des catalogues de galaxies (volume vs aire) — mesurable avec les méthodes Pandey/information mutuelle gaussienne ; ΛCDM prédit extensivité + correction de surface, et toute saturation en aire serait une découverte majeure. NON TESTABLE : la borne holographique elle-même sur données astronomiques — l'entropie observable (dominée par les trous noirs supermassifs, ~10^104 k_B) est ~18 ordres de grandeur sous A/4l_p² à l'échelle de Hubble, et l'entropie de configuration des galaxies y est encore inférieure de dizaines d'ordres : aucune mesure ne peut approcher la saturation. De plus, la borne porte sur les degrés de liberté fondamentaux (gravité quantique), pas sur l'information coarse-grained accessible ; mesurer un scaling en volume de l'entropie des galaxies ne réfute PAS le principe holographique, il faut le dire explicitement dans la doc du module. AdS/CFT est une dualité mathématique non falsifiable empiriquement ; l'holographie de Sitter n'a pas de prédiction chiffrée. Verdict : AION peut implémenter honnêtement (a) le test d'extensivité de l'information (nouveau, publiable), (b) la reproduction du test Afshordi-Skenderis, (c) le test HDE vs DESI/Pantheon+, (d) le recensement d'entropie vs A/4 comme quantification pédagogique de la sous-saturation — en étiquetant clairement ce que chaque test peut et ne peut pas falsifier.",
+  "papiers": [
+    {
+      "ref": "'t Hooft 1993, gr-qc/9310026 ; Susskind 1995, J.Math.Phys. 36, 6377 (hep-th/9409089)",
+      "apport": "Fondation du principe holographique : les degres de liberte d'un volume sont encodables sur sa frontiere a raison de 1 bit par aire de Planck (dimensional reduction)"
+    },
+    {
+      "ref": "Bousso 1999, JHEP 07:004 (hep-th/9905177) ; revue Rev.Mod.Phys. 74, 825 (2002)",
+      "apport": "Borne d'entropie covariante sur les light-sheets, S <= A/4, version generale et cosmologiquement coherente de la borne de Bekenstein"
+    },
+    {
+      "ref": "Casini 2008, Class.Quant.Grav. 25, 205021 (arXiv:0804.2182)",
+      "apport": "Preuve de la borne de Bekenstein en QFT via positivite de l'entropie relative — la borne devient un theoreme, pas une hypothese empirique testable independamment"
+    },
+    {
+      "ref": "Afshordi, Coriano, Delle Rose, Gould, Skenderis, PRL 118, 041301 (2017) (arXiv:1607.04878) et Afshordi, Gould, Skenderis, PRD 95, 123505 (2017) (arXiv:1703.05385)",
+      "apport": "Seul test cosmologique quantitatif du paradigme : spectre primordial holographique Delta^2(q)=Delta0^2/[1+(g q*/q)ln|q/(beta g q*)|] fitte sur Planck ; chi2 = 824.0 vs 824.5 pour LambdaCDM (l>=30), egalite bayesienne, echec a l<30"
+    },
+    {
+      "ref": "Chou et al. (Holometer), PRL 117, 111102 (2016) (arXiv:1512.01216) ; Chou et al., CQG 34, 165005 (2017) (arXiv:1703.08503) ; Richardson et al., PRL 126, 241301 (2021) (arXiv:2012.06939)",
+      "apport": "Resultats finaux du Holometer : exclusion du bruit holographique translationnel (4.6 sigma), contraintes sur le cisaillement, puis sur les fluctuations rotationnelles (eta < 0.25 t_P) avec l'instrument reconfigure en bras plies"
+    },
+    {
+      "ref": "Verlinde & Zurek, Phys.Lett.B 822, 136663 (2021) (arXiv:1902.08207) ; GQuEST : McCuller et al., PRX 15, 011034 (2025) (arXiv:2404.07524)",
+      "apport": "Modele 'geontropique' de fluctuations holographiques survivant aux exclusions du Holometer ; GQuEST (photon-counting, hors limite quantique standard) en construction pour le tester"
+    },
+    {
+      "ref": "Li 2004, Phys.Lett.B 603, 1 (hep-th/0403127) ; revue Wang, Wang, Li, Li, Rept.Prog.Phys. 80, 113901 (2017) (arXiv:1612.00345)",
+      "apport": "Energie sombre holographique : rho_DE = 3c^2 M_p^2/L^2 avec L = horizon des evenements futur ; le seul parametre c controle w(z) — modele predictif et falsifiable"
+    },
+    {
+      "ref": "arXiv:2509.02945 (2025) 'Observational challenges to holographic and Ricci dark energy' ; arXiv:2507.22292 (2025) 'How Holographic is the Dark Energy?'",
+      "apport": "Verdict 2025 : HDE et Ricci-DE originales defavorisees par ACT DR6 + DESI DR2 + DESY5 (evidence bayesienne, tension >10 sigma pour RDE) ; une reconstruction nodale s'ecarte fortement de la forme holographique simple"
+    },
+    {
+      "ref": "Pandey & Sarkar, MNRAS 454, 2647 (2015) (arXiv:1507.03124) ; Pandey, Entropy 25, 1094 (2023) (arXiv:2307.12959) ; Pandey, MNRAS 469, 1861 (2017) (arXiv:1705.08945)",
+      "apport": "Methodologie entropie de Shannon / entropie de configuration / information mutuelle sur catalogues SDSS : homogeneite atteinte vers 140 Mpc/h ; evolution de l'information mutuelle entre regions disjointes predite differente en matter-dominated vs Lambda-dominated"
+    },
+    {
+      "ref": "Wolf, Verstraete, Hastings, Cirac, PRL 100, 070502 (2008) (arXiv:0704.3906) ; Eisert, Cramer, Plenio, Rev.Mod.Phys. 82, 277 (2010) ; Tajik et al., Nature Physics 19, 1022 (2023) ; Haas 2024 (arXiv:2404.12320)",
+      "apport": "Lois d'aire de l'information mutuelle pour etats thermiques (theoreme), revue des lois d'aire d'intrication, premiere verification experimentale dans un simulateur de champ quantique, et extension aux entropies purement classiques — base theorique du test implementable sur champs de densite cosmiques"
+    },
+    {
+      "ref": "Egan & Lineweaver, ApJ 710, 1825 (2010) (arXiv:0909.3983)",
+      "apport": "Recensement de l'entropie de l'univers observable : dominee par les trous noirs supermassifs (~3x10^104 k_B), contre ~2.6x10^122 k_B pour l'horizon cosmique — quantifie la sous-saturation de la borne holographique (~18 ordres de grandeur)"
+    },
+    {
+      "ref": "DESI Collaboration, arXiv:2503.14738 (2025), DESI DR2 VI : BAO cosmological constraints",
+      "apport": "Preference ~4 sigma pour une energie sombre dynamique (w0waCDM) en combinaison CMB+SNe — contexte observationnel dans lequel les modeles holographiques specifiques restent pourtant defavorises"
+    }
+  ],
+  "signatures": [
+    {
+      "nom": "Extensivite de l'entropie de configuration : scaling volume vs aire sur catalogue 3D",
+      "principe": "Operationnalise directement la question 'l'information scale-t-elle en aire plutot qu'en volume ?'. Pour un processus ponctuel a correlations integrables (LambdaCDM), l'entropie de Shannon des configurations coarse-grained dans une sphere est extensive (terme dominant en R^3) avec une correction de surface en R^2 venant des correlations coupees par la frontiere. Une 'borne en aire' effective imposerait une croissance sub-extensive (terme volume s'effondrant a grand R). On mesure les deux coefficients et on les compare aux modeles nuls.",
+      "observable": "H(R) = entropie de Shannon des comptages en cellules (cellules cubiques de 5 Mpc/h) dans des spheres de rayon R = 10 a 150 Mpc/h, et les coefficients (alpha, beta) du fit H(R) = alpha*V(R) + beta*A(R) + gamma*ln(R) + delta",
+      "methode": "1) Telecharger galaxy_DR12v5_CMASS_North.fits + randoms ; 2) convertir (RA, dec, z) en coordonnees comobiles cartesiennes avec cosmologie fiducielle (Om=0.31) : integration numpy de 1/E(z) (scipy.integrate.quad ou cumtrapz sur grille) ; 3) griller galaxies et randoms avec np.histogramdd (cellule 5 Mpc/h) ; 4) tirer ~2000 centres parmi les positions de randoms, ne garder que ceux dont la sphere de rayon R contient une fraction de randoms > 90% de la valeur plein-volume (gestion du masque) ; 5) pour chaque sphere : f_i = n_i/N_tot sur les cellules incluses, H = -sum(f_i*ln(f_i)) + correction de biais Miller-Madow (m_occupees - 1)/(2*N_gal) ; 6) moyenner H(R) sur les centres, bootstrap pour les erreurs ; 7) scipy.optimize.curve_fit du modele a 4 parametres ; 8) repeter sur les 100 premiers mocks Patchy et sur les randoms sous-echantillonnes a la meme densite ; 9) verdict : alpha_data compatible avec alpha_mocks (extensivite confirmee) ou alpha -> 0 a grand R (saturation type aire). Reporter beta/alpha en fonction de R_smoothing.",
+      "modele_nul": "Double null : (a) Poisson pur (randoms sous-echantillonnes, meme masque, meme densite) — entropie strictement extensive sans terme de surface correle ; (b) mocks MultiDark-Patchy LambdaCDM — extensivite + correction de surface attendue. L'hypothese holographique naive (information bornee par l'aire) predit un ecart systematique sub-extensif croissant avec R, absent des deux nulls.",
+      "donnees_publiques": "BOSS DR12 CMASS LSS catalog + randoms + mocks Patchy : https://data.sdss.org/sas/dr12/boss/lss/ ; replication sur DESI DR1 LSS : https://data.desi.lbl.gov/public/dr1/"
+    },
+    {
+      "nom": "Loi d'aire de l'information mutuelle gaussienne region/complement",
+      "principe": "Le theoreme de Wolf-Verstraete-Hastings-Cirac garantit I(A:B) proportionnel a l'aire de la frontiere pour les etats thermiques ; Haas (2024) l'etend aux entropies classiques. Le champ de densite cosmique lisse a >10 Mpc/h est quasi-gaussien : LambdaCDM predit donc une loi d'aire de l'information mutuelle avec coefficient calculable depuis P(k), plus corrections logarithmiques dues aux correlations a longue portee. Mesurer ce coefficient et son scaling teste, au sens informationnel propre, ce que la frontiere d'une region 'sait' de l'interieur — la version honnetement mesurable de l'holographie.",
+      "observable": "I(A:B) entre un cube de cote L et sa coquille adjacente d'epaisseur fixe t, pour L = 4 a 32 cellules ; coefficient i0 du fit I(L) = i0*L^2 + i1*L^2*ln(L) + c",
+      "methode": "1) Construire le champ delta sur grille 128^3 ou 256^3 par assignement CIC (numpy) depuis un snapshot Quijote (sans masque, calibration) puis depuis CMASS (avec masque) ; 2) lisser par gaussienne R_s = 10 Mpc/h via scipy.fft ; 3) mesurer P(k) du champ (moyenne de |delta_k|^2 en coquilles k) puis ifft pour obtenir xi(r) sur grille ; 4) pour une geometrie (A = cube L^3 de cellules sous-echantillonnees a pas s pour garder N_A < 2000, B = coquille) construire les matrices de covariance analytiques Sigma_ij = xi(|r_i - r_j|) (interpolation scipy.interpolate) ; 5) I = 0.5*(slogdet(Sigma_A) + slogdet(Sigma_B) - slogdet(Sigma_AB)) avec np.linalg.slogdet, regularisation par nugget 1e-8 ; 6) moyenner sur ~100 placements ; 7) fitter I(L) et comparer i0 mesure au i0 predit en remplacant xi mesuree par la xi theorique LambdaCDM (P(k) CLASS/CAMB tabule une fois, ou P(k) des mocks) ; 8) test de deviation : residus du fit aire vs modele volume I ~ L^3.",
+      "modele_nul": "Champ gaussien synthetique de meme P(k) genere par FFT (delta_k = sqrt(P(k)V/2)*(a+ib), a,b ~ N(0,1)) et champ lognormal Poisson-echantillonne : tous deux donnent la loi d'aire gaussienne de reference. Deviations attendues nulles dans LambdaCDM ; une saturation de I independante de L ou un exposant < 2 signalerait un encodage 'frontiere' anormal.",
+      "donnees_publiques": "Quijote simulations (champs de densite et snapshots publics, https://quijote-simulations.readthedocs.io via Globus) ; BOSS DR12 CMASS pour la version donnees reelles"
+    },
+    {
+      "nom": "Energie sombre holographique (Li) vs LambdaCDM sur Pantheon+ et BAO DESI DR2",
+      "principe": "L'HDE de Li applique la borne holographique a la densite d'energie sombre : rho_DE = 3 c^2 M_p^2 / L^2 avec L l'horizon des evenements futur. Le parametre unique c fixe entierement w(z) : w -> -1/3 - 2/(3c) dans le futur, w(z=0) different de -1. C'est une prediction d'expansion falsifiable, distincte de LambdaCDM, et le verdict 2025 (defavorisee) est reproductible avec numpy/scipy seul.",
+      "observable": "chi2, AIC et BIC compares entre HDE (parametres : Omega_m, c, H0, M_B) et LambdaCDM (Omega_m, H0, M_B) sur les distances SNe Ia + rapports BAO",
+      "methode": "1) Integrer l'ODE de l'HDE : dOmega_DE/dz = -Omega_DE(1-Omega_DE)/(1+z) * (1 + 2*sqrt(Omega_DE)/c) avec scipy.integrate.solve_ivp depuis z=0 ; en deduire E(z)^2 = Omega_m(1+z)^3/(1-Omega_DE(z)) ; 2) distances : D_C = c_lum * cumtrapz(1/E) , D_L = (1+z)D_C, mu = 5log10(D_L/10pc) ; 3) chi2_SN = (mu_obs - mu_model)^T C^-1 (mu_obs - mu_model) avec la covariance Pantheon+ complete (np.linalg.solve) ; 4) chi2_BAO sur les D_M/r_d, D_H/r_d, D_V/r_d des 7 bins DESI DR2 (r_d fixe a 147.1 Mpc ou marginalise) ; 5) minimisation scipy.optimize.minimize (Nelder-Mead) ou grille (Omega_m, c) ; 6) Delta AIC = chi2_HDE + 2k_HDE - chi2_LCDM - 2k_LCDM ; 7) verifier la reproduction du resultat publie : HDE defavorisee, best-fit c < 1 (w phantom aujourd'hui) en tension avec la preference quintessence de DESI+SNe.",
+      "modele_nul": "LambdaCDM plat (w = -1) : si Delta AIC > +4 contre HDE, la forme holographique specifique est defavorisee ; comparer aussi a w0waCDM pour verifier que la preference 'dynamique' de DESI ne sauve pas la forme holographique particuliere.",
+      "donnees_publiques": "Pantheon+SH0ES : https://github.com/PantheonPlusSH0ES/DataRelease (mu + covariance) ; BAO DESI DR2 : tables de arXiv:2503.14738 ; chronometres cosmiques H(z) : compilation Moresco (GitHub) en option"
+    },
+    {
+      "nom": "Spectre primordial holographique d'Afshordi-Skenderis vs power-law sur Planck",
+      "principe": "La cosmologie holographique (univers decrit par une QFT 3d super-renormalisable duale, sans inflation) predit un spectre primordial Delta^2(q) = Delta0^2 / [1 + (g q*/q) ln|q/(beta g q*)|] — forme fonctionnelle differente du power-law A_s (k/k*)^(ns-1). Refitter les deux formes sur le spectre TT de Planck reproduit le seul test publie ou un modele holographique affronte LambdaCDM a armes egales (chi2 824.0 vs 824.5 pour l>=30).",
+      "observable": "Delta chi2 et Delta AIC entre les deux formes spectrales sur le spectre TT binned Planck 2018, separement pour l>=30 et pour la gamme complete",
+      "methode": "1) Telecharger COM_PowerSpect_CMB-TT-binned_R3.01.txt + covariance depuis le PLA ; 2) tabuler une fois la matrice de transfert T_l(k) avec camb (pip install camb, parametres tardifs fixes au best-fit Planck 2018) telle que C_l = sum_k T_lk * Delta^2(k) * dlnk — ensuite tout le fit est du numpy pur ; 3) implementer les deux formes de Delta^2(k) ; 4) chi2 gaussien avec la covariance binned ; 5) scipy.optimize.minimize sur (Delta0^2, g, ln beta) et (A_s, n_s) respectivement ; 6) profil de vraisemblance sur g pour verifier g<0 et |g| ~ 0.013 comme publie ; 7) reporter Delta chi2(l>=30) ~ 0.5 et la degradation holographique quand l<30 est inclus ; 8) test de robustesse : refaire avec le spectre Planck PR4 (CamSpec) public.",
+      "modele_nul": "Spectre power-law de l'inflation standard (LambdaCDM, ns ~ 0.965) : le modele holographique doit faire significativement mieux (Delta AIC < -4) pour pretendre a un signal ; le resultat attendu est l'egalite statistique — module concu pour quantifier honnetement cette egalite et son evolution avec les donnees post-2018",
+      "donnees_publiques": "Planck Legacy Archive https://pla.esac.esa.int (spectres COM_PowerSpect, covariances, texte) ; Planck PR4/CamSpec spectres publics (zenodo/IRSA)"
+    },
+    {
+      "nom": "Recensement d'entropie en spheres et marge a la borne A/4 (+ borne interferometrique GWOSC)",
+      "principe": "Test de coherence direct de la borne holographique sur donnees reelles : sommer toutes les entropies connues (trous noirs supermassifs dominants, etoiles, gaz, CMB, neutrinos) dans des spheres de rayon croissant et mesurer (a) l'exposant du scaling S(R) ~ R^p, (b) la marge S/(A/4 l_p^2). Quantifie precisement pourquoi la borne n'est PAS testable par saturation (marge ~10^18 a l'echelle de Hubble) tout en verifiant que p=3 (extensif) et non p=2 — la borne en aire ne 'mord' jamais aux echelles observables, ce qui est en soi le resultat falsifiable du module. Volet interferometrique : reproduire la logique d'exclusion du bruit holographique de Hogan avec les spectres publics LIGO.",
+      "observable": "(a) pente p du fit log-log de S(R) pour R = 20 a 300 Mpc/h et ratio S(R)/[pi R^2 c^3 k_B/(hbar G)] ; (b) ASD de strain LIGO O3 (Welch) comparee au niveau holographique translationnel sqrt(t_P) ~ 2.3e-22 /sqrt(Hz) et coherence H1-L1",
+      "methode": "Volet (a) : 1) catalogue MPA-JHU : masses stellaires M_* ; 2) M_BH = 0.005 * M_bulge (Kormendy-Ho, prendre M_bulge ~ 0.5 M_* pour les ETG, tester la sensibilite) ; 3) S_BH = 4 pi G M_BH^2 k_B / (hbar c) par galaxie (numpy vectorise) ; 4) positions comobiles, spheres de rayon R autour de centres aleatoires dans le masque, correction d'incompletude par le ratio randoms ; 5) ajouter les fonds homogenes s_CMB = 1.5e9 k_B/m^3 et s_nu ~ 1.4e9 k_B/m^3 fois V(R) ; 6) np.polyfit de log S vs log R -> p ; 7) tracer la marge a la borne. Volet (b) : 1) telecharger 4096 s de strain O3 H1/L1 (GWOSC HDF5) ; 2) scipy.signal.welch -> ASD ; 3) superposer le niveau de Hogan et noter l'exclusion du modele simple par le seul plancher de bruit ; 4) scipy.signal.coherence H1-L1 comme pipeline de controle (null attendu, detecteurs non co-localises) — documenter que le test decisif (cross-spectre co-localise) a ete fait par le Holometer dont les donnees brutes ne sont pas publiques.",
+      "modele_nul": "p = 3 (entropie extensive, prediction LambdaCDM + astrophysique standard) avec normalisation Egan-Lineweaver (~3e104 k_B dans le volume de Hubble) ; l'alternative 'holographique naive' p = 2 avec saturation est exclue si la marge mesuree reste >> 1 et croissante en 1/R. Pour le volet interferometrique : bruit instrumental non correle (coherence nulle hors lignes instrumentales).",
+      "donnees_publiques": "SDSS MPA-JHU galSpecExtra (https://www.sdss4.org/dr17/spectro/galaxy_mpajhu/) ou NASA-Sloan Atlas (nsatlas.org) ; GWOSC https://gwosc.org pour les strains O3/O4"
+    }
+  ],
+  "theme": "Tests observationnels du principe holographique et opérationnalisation du scaling aire-vs-volume de l'information cosmique",
+  "verdicts": [
+    {
+      "claim": "Le fit holographique sur Planck (l>=30) donne chi2=824.0 contre 824.5 pour LambdaCDM power-law (Afshordi et al., PRL 118, 041301), soit une egalite statistique — mais l'interpretation 'competitif avec LambdaCDM' est contestee car le modele echoue sous l<30 ou la QFT duale devient non-perturbative, et il n'y a pas eu de refit complet sur Planck PR4/ACT DR6 depuis.",
+      "verdict": "confirme",
+      "justification": "Tous les éléments de l'affirmation résistent à la tentative de réfutation. (1) Chiffres exacts vérifiés dans le texte intégral d'arXiv:1607.04878 (PRL 118, 041301), Table I : χ2(l≥30) = 824.0 pour la cosmologie holographique (HC) contre 824.5 pour ΛCDM power-law et 823.5 pour ΛCDM avec running ; le papier déclare que les trois modèles sont « within 1σ » et que la différence d'évidence bayésienne est insignifiante (Δln E < 1, préférence marginale pour HC selon les priors) — l'« égalité statistique » est donc exacte. (2) L'échec à bas l est documenté dans le papier lui-même : avec tous les multipoles, χ2 = 11324.5 (HC) contre 11319.9 (ΛCDM), HC défavorisé à ~2.2σ, et les auteurs admettent que la QFT duale devient non-perturbative à l≲30 où « the predictions of the model cannot be trusted ». (3) Le caractère contesté de l'interprétation « compétitif » est attesté : critique publique de Peter Coles (telescoper.blog) soulignant que l'abstract même dit « ΛCDM does a better job globally » et que le modèle n'est compétitif qu'en excluant les bas multipoles ; Sabine Hossenfelder (Backreaction) a aussi relativisé la portée du résultat. (4) Aucun refit complet sur Planck 2018/PR4 ou ACT DR6 n'a été trouvé malgré des recherches croisées (web, citations INSPIRE-HEP du papier depuis 2023, citations Semantic Scholar 2022-2026, arXiv jusqu'à juin 2026) : le programme de suivi du groupe (LatCos : Del Debbio, Jüttner, Portelli, Skenderis, Lee, Rocha et al.) est resté théorique/méthodologique — renormalisation non-perturbative du tenseur énergie-impulsion sur réseau (1909.13867, 2202.03970, 2212.09469), preuve de finitude IR non-perturbative de la théorie scalaire super-renormalisable (PRL 126, 221601, 2021), proceedings LATTICE 2023 — sans nouvelle confrontation aux données CMB. Nuances mineures qui ne renversent pas le verdict : (a) le jeu de données était Planck 2015 + BAO + BKP, pas Planck seul ; (b) ΛCDM avec running (823.5) fait légèrement mieux que HC même pour l≥30 ; (c) « échoue sous l<30 » est une formulation un peu forte — la position des auteurs est que c'est la prédiction perturbative qui cesse d'être fiable, l'échec du fit global (~2.2σ) restant modeste ; (d) la partie « pas de refit » est une preuve par absence, mais convergente sur plusieurs bases bibliographiques indépendantes.",
+      "sources": [
+        "https://arxiv.org/abs/1607.04878",
+        "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.118.041301",
+        "https://arxiv.org/abs/1703.05385",
+        "https://telescoper.blog/2017/02/01/fake-news-of-the-holographic-universe/",
+        "http://backreaction.blogspot.com/2017/02/new-data-from-early-universe-does-not.html",
+        "https://arxiv.org/abs/1909.13867",
+        "https://arxiv.org/abs/2009.14768",
+        "https://arxiv.org/abs/2202.03970",
+        "https://arxiv.org/abs/2212.09469",
+        "https://inspirehep.net/api/literature?q=refersto%3Arecid%3A1476594%20and%20de%3E%3D2023",
+        "https://pos.sissa.it/430/205"
+      ]
+    },
+    {
+      "claim": "L'énergie sombre holographique originale (cutoff = horizon des événements futur, modèle de Li 2004) est exclue par ACT DR6 + DESI DR2 + DESY5 (arXiv:2509.02945, évidence bayésienne défavorable, tension >10 sigma pour la variante Ricci) — preprint récent de 2025, possiblement contesté par les groupes qui soutiennent que HDE allège la tension de Hubble.",
+      "verdict": "confirme",
+      "justification": "Tous les éléments factuels de l'affirmation sont vérifiés, et la tentative de réfutation échoue. (1) Source primaire : arXiv:2509.02945 (Wu, Li, Du & Zhang, « Observational challenges to holographic and Ricci dark energy paradigms ») étudie bien le modèle HDE original de Li 2004 avec horizon des événements futur comme cutoff IR (rho_de = 3c²M_p²/L²), confronté à ACT DR6 (CMB), DESI DR2 (BAO) et DESY5 (SNe). L'évidence bayésienne est décisivement défavorable : ln B = -39,7 (HDE) et -55,1 (RDE) avec ACT, -2,6 et -4,3 avec DESI+DESY5. Pour la variante Ricci, la tension entre paramètres reconstruits univers primordial/tardif est annoncée >10 sigma dans l'abstract et atteint même >20 sigma dans le texte (gamma = 0,1324±0,0039 vs 0,552) — l'affirmation est donc même conservatrice sur ce point. (2) Mise à jour de statut : ce n'est plus un simple preprint — l'article a passé la revue par les pairs et est publié dans Chinese Physics C 50, 045105 (2026), ce qui renforce l'affirmation. (3) Recherche adversariale de contre-arguments : aucune réfutation directe, aucun commentaire critique ni échec de réplication de 2509.02945 trouvé dans la littérature jusqu'à mi-2026. Au contraire, une corroboration indépendante existe : « Confronting holographic dark energy with the latest cosmological data » (MNRAS 547, stag365, 2026) trouve une tension interne >5 sigma sur le paramètre c (c≈0,69 avec CMB vs c≈1,27-1,41 avec SNe seules), Delta-AICc ~ +26 à +29 contre HDE et >+400 contre RDE — conclusion convergente d'un groupe différent. (4) La contestation anticipée par l'affirmation existe réellement : Li & Wang, « Revisiting the Hubble tension problem in the framework of holographic dark energy » (arXiv:2511.09467, MNRAS 548, 2026 ; Shuang Wang est un promoteur historique du HDE) soutiennent que les modèles HDE à horizon des événements futur peuvent « partiellement atténuer » la tension de Hubble (formulation d'ailleurs adoucie entre versions, de « significantly » à « partially ») et plaident pour la poursuite de l'exploration du paradigme. Mais ce travail utilise les distance priors de Planck 2018 plutôt que le spectre complet ACT DR6, et ne conteste pas l'exclusion bayésienne sur la combinaison ACT DR6+DESI DR2+DESY5 — il ne constitue donc pas une réfutation. (5) Autres variantes HDE (unimodulaire 2508.21175, VHDE 2603.15178, Kaniadakis 2509.17527) : ΛCDM reste préféré ou au mieux équivalent par l'évidence bayésienne ; seuls des modèles modifiés (Barrow interactif, cutoff Hubble) revendiquent un allègement des tensions H0/S8, mais ce ne sont pas le modèle original de Li 2004. Nuance contextuelle notable : le groupe de Xin Zhang, auteur de l'exclusion, a historiquement été l'un des principaux soutiens du HDE, ce qui rend cette auto-critique d'autant plus crédible. L'affirmation, déjà prudemment formulée (elle signale elle-même le statut de preprint et la contestation possible), survit intégralement à la tentative de réfutation.",
+      "sources": [
+        "https://arxiv.org/abs/2509.02945",
+        "https://arxiv.org/html/2509.02945",
+        "https://iopscience.iop.org/article/10.1088/1674-1137/ae3be2",
+        "https://arxiv.org/abs/2511.09467",
+        "https://academic.oup.com/mnras/article/548/1/stag584/8540252",
+        "https://academic.oup.com/mnras/article/547/3/stag365/8494946",
+        "https://arxiv.org/pdf/2508.21175",
+        "https://link.springer.com/article/10.1140/epjc/s10052-025-14995-0",
+        "https://arxiv.org/html/2603.15178",
+        "https://arxiv.org/abs/2501.06611",
+        "https://arxiv.org/pdf/2509.17527"
+      ]
+    },
+    {
+      "claim": "Le resultat rotationnel final du Holometer (Richardson et al., PRL 126, 241301, 2021) contraint eta < 0.25 t_Planck et la version translationnelle a ete exclue a 4.6 sigma (Chou et al., PRL 117, 111102) — mais la portee de ces exclusions est contestee : elles tuent les modeles specifiques de Hogan, pas le principe holographique en general (le modele Verlinde-Zurek 'geontropique' predit un spectre different, teste par GQuEST seulement a partir de ~2026).",
+      "verdict": "confirme",
+      "justification": "Tentative de réfutation menée sur chaque composante ; l'affirmation survit, avec une nuance mineure. (1) VÉRIFIÉ TEXTUELLEMENT : le texte intégral de Richardson et al. (arXiv:2012.06939, publié PRL 126, 241301, 2021) dit exactement « We constrain this parameter to η < 0.25 tP for rotations around one axis » ; l'abstract donne en outre une sensibilité CSD_δh < tP/2. (2) VÉRIFIÉ : Chou et al., PRL 117, 111102 (2016) excluent à 4.6σ le modèle translationnel/de cisaillement de Hogan (« excluded to 4.6 sigma significance »). (3) VÉRIFIÉ : la portée limitée des exclusions est admise par les auteurs eux-mêmes — le papier de 2021 précise « it does not exclude all theories with large, nonlocally coherent holographic correlations » (les trajets lumineux étant coplanaires) — et la contestation est documentée dans l'autre sens aussi : Hossenfelder et d'autres critiques (Science : « controversial experiment ») soutiennent que les modèles de Hogan violaient l'invariance de Lorentz et n'étaient pas une théorie bien définie (Hogan : « I don't have a theory »), donc que ces résultats nuls ne testent ni ne menacent le principe holographique général. (4) VÉRIFIÉ : le modèle Verlinde-Zurek « geontropique » (pixellon) prédit une réponse interférométrique différente (Li, Lee, Chen, Zurek, PRD 107, 024002, 2023) et GQuEST (Caltech/Fermilab, lecture par comptage de photons, PRX 15, 011034, 2025) est conçu pour le tester de manière décisive. CONTRE-ARGUMENT TROUVÉ (nuance sur « seulement ») : le modèle VZ n'est pas totalement vierge de tests — les données existantes du Holometer contraignent déjà la variante avec coupure infrarouge à α ≲ 0.7 (et α ≲ 0.1 sans coupure selon le papier GQuEST), LIGO contraint la variante sans coupure IR, et l'expérience QUEST de Cardiff (jumelle de table) a publié son premier run scientifique en octobre 2025 (limites large bande sur les fluctuations stochastiques de longueur). Le test décisif de la prédiction nominale α≈1 reste néanmoins bien dévolu à GQuEST, toujours en construction à Caltech sans données publiées en juin 2026 ; la date « ~2026 » est plausible mais non confirmée officiellement (le tilde la rend défendable). Aucune réanalyse n'a invalidé η < 0.25 t_P ni l'exclusion à 4.6σ ; aucune source ne soutient que ces résultats réfutent le principe holographique en général. L'affirmation est donc confirmée dans toutes ses composantes vérifiables, avec la réserve que des contraintes partielles sur Verlinde-Zurek existaient déjà avant GQuEST.",
+      "sources": [
+        "https://arxiv.org/abs/2012.06939 (Richardson et al., PRL 126, 241301, 2021 — texte intégral vérifié : η < 0.25 tP)",
+        "https://dx.doi.org/10.1103/PhysRevLett.117.111102 (Chou et al., PRL 117, 111102, 2016 — exclusion 4.6σ)",
+        "https://www.osti.gov/biblio/1325963 (OSTI, Chou et al. 2016)",
+        "https://en.wikipedia.org/wiki/Holometer (critiques : violation de Lorentz, portée contestée)",
+        "http://backreaction.blogspot.com/2015/12/what-fermilabs-holometer-experiment.html (Hossenfelder — critique de la portée du résultat nul)",
+        "https://www.science.org/content/article/controversial-experiment-sees-no-evidence-universe-hologram (Science/AAAS)",
+        "https://journals.aps.org/prx/abstract/10.1103/PhysRevX.15.011034 (GQuEST, PRX 15, 011034, 2025 ; arXiv:2404.07524 — contraintes Holometer α≲0.7/0.1 sur le modèle pixellon)",
+        "https://journals.aps.org/prd/abstract/10.1103/PhysRevD.107.024002 (Li, Lee, Chen, Zurek — réponse interférométrique aux fluctuations geontropiques)",
+        "https://iopscience.iop.org/article/10.1088/1361-6382/abe757 (Vermeulen et al. 2021 — géométrie du Holometer peu sensible aux corrélations VZ)",
+        "https://physics.aps.org/articles/v18/37 (APS Physics, mars 2025 — GQuEST en construction à Caltech)",
+        "https://www.cardiff.ac.uk/news/view/2954067-worlds-most-sensitive-table-top-experiment-sets-new-limits-on-very-high-frequency-gravitational-waves (QUEST Cardiff, premier run, oct. 2025)",
+        "https://journals.aps.org/prl/abstract/10.1103/61j9-cjkk (QUEST — Broadband Limits on Stochastic Length Fluctuations, PRL 2025)",
+        "https://gquest.fnal.gov/news/ (jalons GQuEST)"
+      ]
+    },
+    {
+      "claim": "Pour le champ de densité ΛCDM quasi-gaussien, l'information mutuelle entre une région et son complément suit une loi d'aire I ∝ L² (avec corrections logarithmiques possibles dues aux corrélations à longue portée du spectre P(k)) — extrapolation théorique des résultats de Wolf-Verstraete-Hastings-Cirac pour les états thermiques, jamais vérifiée numériquement sur des catalogues de galaxies réels ; c'est précisément ce que le module AION devrait établir.",
+      "verdict": "confirme",
+      "justification": "Tentative de réfutation menée sur les trois composantes de l'affirmation ; elle survit, avec des réserves qui n'invalident pas son énoncé prudent. (1) Attribution exacte : Wolf, Verstraete, Hastings et Cirac (PRL 100, 070502, 2008 ; arXiv:0704.3906) démontrent bien une loi d'aire pour l'information mutuelle des états thermiques sur réseau, classiques et quantiques. (2) Statut d'« extrapolation » correct : le théorème WVHC exige des interactions de portée finie, alors que le champ gaussien ΛCDM a un noyau de précision P⁻¹(k) non local et des variables continues — le théorème ne s'applique donc pas directement, ce que l'affirmation reconnaît explicitement. L'extrapolation est néanmoins étayée indépendamment : IM ∝ R²/a² pour le champ scalaire massless à température finie (arXiv:1907.04817), loi d'aire de l'IM entre régions disjointes via la propriété de Markov des champs libres (arXiv:1010.4038, 2310.06054), lois d'aire pour entropies classiques d'états gaussiens (arXiv:2404.12320), et corrections logarithmiques effectivement observées pour des oscillateurs harmoniques à couplages longue portée (arXiv:1306.0982) — la réserve « corrections logarithmiques possibles » est conforme à la littérature. (3) Nouveauté : aucune vérification antérieure sur catalogues réels trouvée. Les travaux les plus proches sont d'une autre nature : Pandey & Sarkar mesurent l'IM entre propriétés de galaxies et environnement dans SDSS (arXiv:1611.00283, MNRAS 497:4077), pas l'IM région/complément avec scaling spatial ; les vérifications expérimentales de la loi d'aire de l'IM portent sur des simulateurs quantiques à atomes froids (Tajik et al., Nature Physics 2023, arXiv:2206.10563), pas sur la structure à grande échelle ; les diagnostics entropiques cosmologiques récents (négentropie, arXiv:2602.02339, 2026) ne mesurent pas non plus ce scaling. Aucun échec de réplication ni résultat nul trouvé — la mesure ne semble simplement jamais avoir été tentée, ce qui est précisément ce qu'affirme l'énoncé. Contre-arguments retenus mais non réfutants : (a) l'IM d'un champ continu est UV-divergente — I ∝ (L/ε)² dépend de la résolution de lissage ε, le « I ∝ L² » n'a de sens qu'à résolution fixée ; (b) pour tout champ à corrélations intégrables et résolution fixée, une loi d'aire est quasi automatique — le test proposé risque donc d'être peu discriminant vis-à-vis de l'holographie (faiblesse de portée, pas de véracité) ; (c) un catalogue réel est un processus ponctuel discret, biaisé et non gaussien aux échelles non linéaires, avec bruit de grenaille et masques de relevé, et l'estimation d'IM en haute dimension est notoirement difficile — la vérification envisagée pourrait être ardue en pratique, sans que cela rende l'affirmation fausse. Une preuve exhaustive d'inexistence de travaux antérieurs étant impossible, la composante « jamais vérifiée » repose sur l'absence de tout contre-exemple après recherches ciblées (littérature jusqu'à 2026).",
+      "sources": [
+        "https://arxiv.org/abs/0704.3906",
+        "https://link.aps.org/doi/10.1103/PhysRevLett.100.070502",
+        "https://arxiv.org/abs/1907.04817",
+        "https://arxiv.org/abs/1010.4038",
+        "https://arxiv.org/abs/2310.06054",
+        "https://arxiv.org/abs/2404.12320",
+        "https://arxiv.org/abs/1306.0982",
+        "https://arxiv.org/abs/2206.10563",
+        "https://www.nature.com/articles/s41567-023-02027-1",
+        "https://arxiv.org/abs/1611.00283",
+        "https://academic.oup.com/mnras/article/497/4/4077/5881970",
+        "https://arxiv.org/pdf/2602.02339",
+        "https://arxiv.org/pdf/0808.3773"
+      ]
+    }
+  ]
+}

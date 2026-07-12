@@ -5,3 +5,4 @@ data/
 *.fits
 *.hdf5
 .ipynb_checkpoints/
+.pytest_cache/
