@@ -1,0 +1,50 @@
+# CI à deux vitesses (roadmap W3) :
+#  - « tests » à chaque push/PR : suite rapide (marqueur slow exclu), ~30 s ;
+#  - « nightly » planifié : suite COMPLÈTE + campagne de calibration par
+#    injection (porte G3), rapport JSON archivé en artefact.
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"   # nightly 03:17 UTC
+  workflow_dispatch:
+
+jobs:
+  tests:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer le paquet (cœur + healpy)
+        run: python -m pip install -e ".[cmb]" pytest
+      - name: Suite rapide (sans simulations lentes)
+        run: python -m pytest tests/ -q -m "not slow"
+
+  nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer le paquet (cœur + healpy)
+        run: python -m pip install -e ".[cmb]" pytest
+      - name: Suite complète (avec simulations lentes)
+        run: python -m pytest tests/ -q
+      - name: Calibration par injection (porte G3, échelle jouet)
+        run: python scripts/calibrate_ccc.py --trials 10 --out calibration_ccc.json
+      - name: Archiver le rapport de calibration
+        uses: actions/upload-artifact@v4
+        with:
+          name: calibration-ccc-${{ github.run_id }}
+          path: calibration_ccc.json
+          retention-days: 90

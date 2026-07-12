@@ -21,3 +21,8 @@ full = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+markers = [
+  "slow: simulations longues (calibration par injection) — exclues du job CI rapide (-m 'not slow')",
+]

@@ -40,10 +40,20 @@ Tests : `PYTHONPATH=src .venv/bin/python -m pytest tests/ -q`.
 `.claude/` (research + memory) est versionné dans le repo ; resynchroniser
 `.claude/memory/` après toute mise à jour de la mémoire projet.
 
+**Porte G3 + CI (même session, 2ᵉ cycle)** :
+`experiments/calibration.py` + `scripts/calibrate_ccc.py` = courbe
+d'efficacité par injection du scan CCC. Échelle jouet mesurée (docs/
+CALIBRATION.md) : détectable à 50 % ≈ 5,7σ, à 90 % ≈ 6,3σ ; les amplitudes
+An et al. (~2-4σ) sont SOUS le seuil jouet ; nside_centers doit résoudre le
+rayon d'injection (aveugle à nside_centers=4). CI 2 vitesses
+(.github/workflows/ci.yml) : push = `-m "not slow"` (~12 s), nightly =
+suite complète + calibration archivée en artefact.
+
 **Reste à faire (voir [[aion-research-ops-roadmap]])** : trancher les
 décisions ouvertes (blinding, granularité prereg, cycle in-silico), geler le
 premier prereg (Q2 d'abord — test de coïncidence Planck/WMAP jamais fait),
-CI, passage sur données réelles.
+passage sur données réelles. Ne PAS cristalliser RESEARCH_OPS.md sans
+Simon (brainstorm à poursuivre — préférence enregistrée).
 
 **Why:** point de reprise factuel pour ne pas re-explorer le repo à chaque
 session ; consigne les pièges numériques découverts pendant l'implémentation.

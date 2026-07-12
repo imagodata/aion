@@ -118,10 +118,13 @@ aion/
 ├── docs/
 │   ├── PROTOCOL.md           # Protocole scientifique détaillé
 │   ├── THEORY.md             # Contrat interprétatif des six questions étendues
+│   ├── CALIBRATION.md        # Puissance par injection (porte G3) — méthode + chiffres
 │   └── DATA_SOURCES.md       # Guide des données ouvertes
 ├── examples/
 │   ├── quickstart.py         # Pipeline minimal de bout en bout
 │   └── extended_tour.py      # Tour guidé hors-ligne des six questions (< 2 min)
+├── scripts/
+│   └── calibrate_ccc.py      # Campagne de calibration du scan CCC (nightly CI)
 └── tests/
 ```
 
