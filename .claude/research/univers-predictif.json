@@ -1,0 +1,204 @@
+{
+  "theme": "L'univers comme processus prédictif/génératif — « prédit-il ce qu'il doit générer ? » : du principe d'énergie libre (Friston) à la sélection naturelle cosmologique (Smolin), à la théorie de l'assemblage (Sharma/Cronin/Walker), à la capacité computationnelle (Lloyd, Wheeler) et à l'univers auto-apprenant (Vanchurin, autodidactic universe). Opérationnalisation en signatures mesurables sur catalogues publics, en renforçant le test rétro-prédictif existant du dépôt AION.",
+  "etat_de_l_art": "En 2025-2026 le débat se polarise autour d'une question : un « univers prédictif » est-il une métaphore ou une hypothèse testable ? (a) Établi : la borne de Lloyd (2002, PRL) sur la capacité de calcul de l'univers (~10^120 opérations sur ~10^90-10^120 bits) est un résultat thermodynamique solide mais c'est une borne, pas une prédiction falsifiable. La croissance des structures suit ΛCDM avec une précision remarquable (DESI DR1/DR2, Pantheon+). (b) Contesté : la prédiction falsifiable de Smolin (sélection naturelle cosmologique) — pas d'étoile à neutrons au-delà de ~1,6-2,0 M⊙ — est mise sous tension par PSR J0740+6620 (2,08±0,07) et surtout PSR J0952-0607 (2,35±0,17). Les contraintes multimessagers (GW170817 + NICER) placent la limite TOV vers 2,2-2,3 M⊙. Smolin maintient que la version pertinente vise l'étoile non-rotative et que les masses de pulsars « veuves noires » sont modèle-dépendantes, mais la version naïve de la prédiction est fortement défavorisée. La théorie de l'assemblage (Sharma et al., Nature 2023) est vivement critiquée : Zenil et al. (PLOS Complex Systems / arXiv 2408.15108, 2024) montrent que l'indice d'assemblage se réduit pratiquement à la compression LZ/entropie de Shannon, ce qui mine son applicabilité hors chimie. Le principe d'énergie libre (Friston) étendu à toute frontière de Markov est attaqué par Aguilera et al. (2021, Phys. Life Rev.) et Biehl et al. (2021) : la condition de frontière de Markov et l'absence d'asymétrie perception-action ne tiennent que sur un espace de paramètres très étroit, hors-équilibre. (c) Spéculatif : l'univers-réseau de neurones (Vanchurin 2020, Entropy ; suites 2024) et « The Autodidactic Universe » (Alexander, Cunningham, Lanier, Smolin et al., 2021, arXiv 2104.03902) où les lois s'apprennent via des modèles matriciels/réseaux récurrents — séduisants mais sans signature observationnelle distinctive établie. Le consensus émergent : seul un sous-ensemble étroit (Smolin TOV ; terme mémoire dans la croissance des structures ; indices d'information vs simulations N-corps) est réellement falsifiable aujourd'hui ; le reste relève de cadres interprétatifs.",
+  "signatures": [
+    {
+      "nom": "Test rétro-prédictif renforcé : évidence bayésienne + validation croisée inter-époques",
+      "principe": "Si l'évolution des structures contient un terme 'mémoire/apprentissage' au-delà de la dynamique (hypothèse génératif/prédictif), un modèle augmenté d'un noyau auto-régressif doit gagner systématiquement contre un modèle purement physique — mais seulement si cette victoire survit à la pénalisation bayésienne et à la validation croisée par époques, pas à un sur-ajustement. Renforce retro_predictive_test() du dépôt (anticipation.py).",
+      "observable": "Facteur de Bayes / ΔBIC entre modèle 'physique' (croissance ΛCDM/polynôme) et modèle 'augmenté' (+ noyau mémoire AR/GP), et ratio d'erreur out-of-sample en leave-one-epoch-out, sur N catalogues bootstrap.",
+      "methode": "1) Construire signature(z) (ex. D2 corrélation, amplitude de clustering σ8, indice d'assemblage moyen) sur K>=8 bins de redshift. 2) Modèle nul M0 : régression de signature sur x=log(1+z) (polynôme deg 2 ou GP à noyau RBF via scipy/george), log-vraisemblance gaussienne L0. 3) Modèle M1 : M0 + terme mémoire = processus AR(1) sur les résidus (paramètre rho) OU noyau GP Matérn ajoutant une corrélation temporelle longue. 4) Calculer BIC = k*ln(n) - 2*ln(L) pour M0 et M1 ; ΔBIC<-6 favorise M1. Optionnel : évidence marginale par nested sampling (dynesty). 5) Validation : leave-one-epoch-out — retirer chaque bin, prédire, accumuler MSE_phys vs MSE_aug. 6) Bootstrap : ré-échantillonner les galaxies dans chaque bin (1000x) pour obtenir la distribution de ΔBIC et le p-value. 7) Distribution nulle décisive : permuter aléatoirement les étiquettes z entre bins (détruit toute tendance/mémoire réelle) et refaire — exiger que le ΔBIC observé soit hors de la nulle à >3σ.",
+      "modele_nul": "Mêmes signatures mesurées sur des simulations N-corps/hydro purement gravitationnelles (IllustrisTNG, Quijote) : si le terme mémoire gagne aussi sur les mocks, c'est de la dynamique gravitationnelle ordinaire, pas de l'apprentissage. + nulle par permutation des étiquettes de redshift.",
+      "donnees_publiques": "SDSS DR17 spectroscopique (SkyServer/CasJobs SQL, bins z) pour signature(z) ; IllustrisTNG (API web publique JupyterLab) et Quijote (Globus) pour le modèle nul N-corps."
+    },
+    {
+      "nom": "Indice d'assemblage morphologique des galaxies (Assembly Theory hors chimie)",
+      "principe": "Tester si la théorie de l'assemblage s'applique au-delà de la chimie : une galaxie 'générée par un processus à mémoire' devrait montrer plus de sous-structures récurrentes réutilisées (indice d'assemblage élevé à nombre de copies donné) que ce que produit la gravité pure. CRUCIAL : vu la critique de Zenil (l'indice ≈ compression LZ), le test honnête n'est pas 'assemblage vs aléatoire' mais 'assemblage observé vs mocks de simulation appariés'.",
+      "observable": "Indice d'assemblage / complexité LZ normalisée par galaxie, en fonction de z et de la masse stellaire ; comparé aux mocks IllustrisTNG appariés en masse/redshift/résolution.",
+      "methode": "1) Pour chaque image (cutout grayscale, normalisée, recentrée, taille fixe ex. 64x64), calculer deux proxys d'assemblage : (a) complexité par compression — taille du flux gzip/LZ77 de l'image quantifiée (zlib.compress), normalisée par l'entropie de Shannon des pixels ; (b) indice d'assemblage 'vrai' approché — segmenter l'image en patches (ex. SLIC superpixels via skimage), construire un dictionnaire glouton de sous-motifs réutilisables et compter le nombre minimal d'étapes de construction réutilisant les motifs déjà construits (algorithme de chemin d'assemblage glouton sur patches dédupliqués par distance L2 < seuil). 2) Mesurer la distribution de ces indices par bin (z, M*). 3) Générer des mocks : images synthétiques d'IllustrisTNG/JWST mock appariées ; aussi nulle 'spectre conservé' = randomiser les phases de Fourier de chaque image (conserve le spectre de puissance, détruit les motifs réutilisés). 4) Comparer les distributions observées vs mocks par test KS / Mann-Whitney ; calculer l'écart d'indice médian Δ et son intervalle bootstrap.",
+      "modele_nul": "Mocks d'images de galaxies issus d'IllustrisTNG (mêmes M*, z, PSF, bruit) — le 'mort' gravitationnel ; PLUS la nulle à phases randomisées qui conserve le spectre de puissance. Si l'indice observé n'excède ni les mocks ni la nulle de phase, l'assemblage ne mesure que la compressibilité (confirme Zenil).",
+      "donnees_publiques": "Catalogue de morphologies JWST CEERS (Huertas-Company et al. 2024, VizieR J/ApJS) ; Galaxy Zoo / SDSS imaging (cutouts via SkyServer) ; mocks IllustrisTNG-50/100 (API publique, sunpy/synthetic images)."
+    },
+    {
+      "nom": "Frontière de Markov cosmique : test du découplage conditionnel (FEP hors du vivant)",
+      "principe": "Le principe d'énergie libre suppose qu'un système 'qui infère son monde' possède une frontière de Markov : son état interne est conditionnellement indépendant de l'environnement externe étant donné la frontière. Tester directement si une galaxie (interne) / son halo-bord (frontière) / l'environnement de grande échelle (externe) forment une telle structure — et si ce découplage est plus fort que pour un système purement gravitationnel (réponse directe à Aguilera/Biehl).",
+      "observable": "Information mutuelle conditionnelle I(interne ; externe | frontière), gaussienne, comparée à la nulle où la partition est randomisée. Une frontière de Markov réelle => I≈0.",
+      "methode": "1) Définir trois blocs de variables (séries ou échantillons par galaxie) : INTERNE = propriétés intrinsèques (couleur centrale, dispersion de vitesse, masse, SFR central) ; FRONTIÈRE = propriétés de bord/halo (rayon, vitesse de rotation externe, gaz HI, environnement proche < 1 Mpc) ; EXTERNE = densité de grande échelle (5-10 Mpc), marée de l'amas. 2) Standardiser, estimer la covariance. 3) Calculer I(INT;EXT|FRON) par la formule gaussienne déjà présente dans integration.py (_conditional_mi : H(INT,FRON)+H(EXT,FRON)-H(FRON)-H(INT,EXT,FRON)). 4) Nulle : permuter aléatoirement l'affectation des variables aux trois blocs (1000x) -> distribution de CMI sous absence de structure de frontière ; calculer z-score de la CMI observée. 5) Comparer au même test sur galaxies de simulation (TNG) : si le découplage observé n'excède pas TNG, c'est de la gravité, pas de l'inférence. 6) Faire varier z pour voir si la 'qualité de frontière' augmente avec le temps cosmique.",
+      "modele_nul": "Galaxies d'IllustrisTNG (gravité+hydro pure) soumises au même test ; PLUS la nulle par permutation des blocs de variables. Conformément à Aguilera : une vraie frontière de Markov ne devrait apparaître que pour un espace de paramètres étroit — quantifier sa fréquence.",
+      "donnees_publiques": "SDSS + catalogue de groupes/environnement (Yang et al., Tempel et al., VizieR) pour l'environnement ; ALFALFA HI pour le gaz de frontière ; IllustrisTNG pour le nul."
+    },
+    {
+      "nom": "Asymétrie d'information dirigée système↔environnement à travers les époques (anticipation forte)",
+      "principe": "Un système 'mort' subit son environnement (TE env→sys domine) ; un système 'prédictif/génératif' contient de l'information sur le FUTUR de son environnement (TE sys→env_futur anormalement élevé). Étend anticipation_index() en mesurant l'évolution de l'asymétrie nette d'entropie de transfert le long du temps cosmique, et teste la prédiction d'Aguilera selon laquelle un FEP non-trivial requiert une asymétrie perception-action structurée.",
+      "observable": "TE(sys→env, retard +1 époque) − TE(env→sys), normalisée, en fonction de z ; et z-score vs surrogates IAAFT.",
+      "methode": "1) Pour des populations appariées par redshift, construire deux séries ordonnées en lookback time : S(z)=signature du système (ex. complexité morphologique médiane, taux de formation stellaire), E(z)=état environnemental (densité de grande échelle, taux de fusion). 2) Calculer TE gaussien dans les deux sens via transfer_entropy() existante (anticipation.py). 3) Asymétrie A(z) = TE_fwd − TE_bwd sur fenêtres glissantes en z. 4) Distribution nulle : surrogates à phases randomisées (déjà implémenté) ET surrogates IAAFT (conservent autocorrélation + distribution), 500x, pour S ; recalculer TE_fwd. 5) z-score = (TE_fwd_obs − μ_null)/σ_null ; significatif si >3 et répliqué sur catalogues indépendants. 6) Comparer A(z) observé à A(z) sur mocks N-corps : si identique, pas d'anticipation.",
+      "modele_nul": "Surrogates IAAFT/phases randomisées (couplage dirigé détruit, spectre conservé) + simulations N-corps. Un système réactif gravitationnel donne TE_fwd ≈ nulle ; toute anticipation doit excéder les deux.",
+      "donnees_publiques": "SDSS/DESI pour S(z) et E(z) par bins de redshift ; catalogues de fusions (Galaxy Zoo Mergers) ; IllustrisTNG pour le nul dynamique."
+    },
+    {
+      "nom": "Terme mémoire non-markovien dans la croissance des structures (au-delà de ΛCDM)",
+      "principe": "Si l'univers 'apprend' (Vanchurin, autodidactic universe), la croissance des perturbations pourrait contenir un noyau mémoire (équation intégro-différentielle non-locale en temps) plutôt qu'une ODE locale ΛCDM. Détecter une corrélation à longue portée / persistance dans les résidus de croissance au-delà de la dynamique linéaire+halo.",
+      "observable": "Exposant de Hurst / pente DFA des résidus de l'amplitude de clustering σ8(z) (ou f·σ8) par rapport au meilleur ajustement ΛCDM ; autocorrélation des résidus.",
+      "methode": "1) Compiler f·σ8(z) ou amplitude de clustering mesurée à plusieurs z (RSD de SDSS/BOSS/eBOSS/DESI). 2) Ajuster l'ODE de croissance linéaire ΛCDM (résoudre D''+...=0 via scipy.integrate.solve_ivp pour Ωm donné), obtenir résidus r(z)=obs−ΛCDM. 3) Mesurer la mémoire : (a) Detrended Fluctuation Analysis (DFA) -> exposant alpha (alpha≈0,5 = bruit blanc/sans mémoire ; alpha>0,5 = persistance/mémoire longue) ; (b) ajuster un AR(1)-AR(2) et tester rho≠0 ; (c) ajuster un noyau mémoire fractionnaire (dérivée de Caputo discrétisée) et estimer l'ordre fractionnaire q (q=1 => ΛCDM standard). 4) Significativité par bootstrap des barres d'erreur de mesure. 5) Comparer alpha/q aux mocks Quijote (ΛCDM exact) : exiger un écart hors de la dispersion des mocks.",
+      "modele_nul": "Simulations Quijote (centaines de réalisations ΛCDM N-corps) : distribution de l'exposant DFA et de l'ordre fractionnaire attendus en pure gravité. L'hypothèse mémoire n'est retenue que si l'écart dépasse cette dispersion.",
+      "donnees_publiques": "Mesures publiées de fσ8(z) (compilations RSD eBOSS/DESI, tables publiques) ; suite Quijote (2000+ sims ΛCDM, accès Globus/public) pour le nul ; Pantheon+ pour H(z)."
+    },
+    {
+      "nom": "Trajectoire d'information de la structure vs borne de Lloyd (it-from-bit opérationnalisé)",
+      "principe": "Wheeler (it-from-bit) et Lloyd suggèrent que l'univers traite de l'information. Opérationnaliser : mesurer la quantité d'information encodée dans le champ de densité cosmique au cours du temps et tester si sa trajectoire sature/suit une frontière de calcul (croissance maximale d'information) plutôt que la croissance gravitationnelle générique.",
+      "observable": "Entropie différentielle / complexité algorithmique approchée du champ de densité lissé par époque, rapportée à la borne de Lloyd dépendante de l'horizon causal ; courbe I(z)/I_Lloyd(z).",
+      "methode": "1) Estimer le champ de densité 3D (comptage de galaxies sur grille, lissage gaussien R=2-8 Mpc/h) par bin de redshift. 2) Quantité d'information : (a) entropie de Shannon de la PDF de densité (histogramme), (b) complexité par compression (taille gzip du champ quantifié), (c) entropie différentielle gaussienne du champ via slogdet de la covariance multi-échelle. 3) Borne de Lloyd par époque : I_max(t) ∝ (énergie dans l'horizon)·t/(ħ·ln2) ou borne holographique = A_horizon/(4 ln2 l_P^2) ; calculer avec astropy.cosmology. 4) Tracer le ratio I_obs(z)/I_max(z) et sa dérivée (taux d'encodage). 5) Comparer la forme de la courbe à celle obtenue sur N-corps : une trajectoire 'computationnelle' distinctive devrait différer de la simple croissance gravitationnelle. Honnêtement, ce test discrimine surtout 'observé vs N-corps', pas 'calcul vs non-calcul'.",
+      "modele_nul": "Mêmes statistiques d'information sur N-corps ΛCDM (Quijote/TNG) : si la courbe I(z) observée est indiscernable des mocks, aucune 'computation' supplémentaire n'est détectée. La borne de Lloyd sert d'échelle, pas de prédiction falsifiable en soi.",
+      "donnees_publiques": "SDSS/DESI champs de densité (reconstruction publique), astropy.cosmology pour les bornes horizon ; Quijote/IllustrisTNG pour le nul."
+    }
+  ],
+  "datasets": [
+    {
+      "nom": "SDSS DR17 (spectroscopique + imagerie)",
+      "acces": "SkyServer / CasJobs SQL (skyserver.sdss.org), requêtes par bins de redshift ; cutouts d'images via le service Image Cutout",
+      "usage": "signature(z) pour le test rétro-prédictif, champs de densité/environnement, cutouts pour l'indice d'assemblage morphologique"
+    },
+    {
+      "nom": "IllustrisTNG (TNG50/100/300)",
+      "acces": "API web publique (www.tng-project.org/data), accès programmatique JupyterLab, requêtes HTTP avec clé gratuite",
+      "usage": "modèle nul gravitationnel+hydro : mocks d'images, galaxies pour le test de frontière de Markov, dynamique pour l'asymétrie TE"
+    },
+    {
+      "nom": "Quijote simulations",
+      "acces": "Globus / téléchargement public (quijote-simulations.readthedocs.io), 2000+ réalisations ΛCDM N-corps",
+      "usage": "distribution nulle pour l'exposant de mémoire (DFA/fractionnaire) de la croissance des structures et la trajectoire d'information"
+    },
+    {
+      "nom": "Catalogue de morphologies JWST CEERS (Huertas-Company et al. 2024)",
+      "acces": "VizieR J/ApJS (catalogue ~20000 galaxies, 4 bandes) + cutouts MAST",
+      "usage": "indice d'assemblage morphologique à haut redshift, évolution de la complexité avec z"
+    },
+    {
+      "nom": "ATNF Pulsar Catalogue + GWTC (LIGO/Virgo/KAGRA)",
+      "acces": "ATNF (atnf.csiro.au/research/pulsar/psrcat) ; GWTC via GWOSC (gwosc.org)",
+      "usage": "test de la prédiction de Smolin : masses d'étoiles à neutrons (PSR J0740+6620, J0952-0607) et limite TOV multimessager"
+    },
+    {
+      "nom": "Compilations fσ8(z) RSD (eBOSS/DESI) + Pantheon+",
+      "acces": "tables publiques des articles RSD (eBOSS DR16, DESI DR1) ; Pantheon+ sur GitHub (PantheonPlusSH0ES)",
+      "usage": "amplitude de croissance des structures vs z pour le test du noyau mémoire non-markovien et H(z)"
+    },
+    {
+      "nom": "Catalogues d'environnement/groupes (Tempel, Yang) + ALFALFA HI",
+      "acces": "VizieR (catalogues de groupes SDSS) ; ALFALFA (egg.astro.cornell.edu)",
+      "usage": "variables 'externe' et 'frontière' pour le test de découplage conditionnel (frontière de Markov)"
+    }
+  ],
+  "papiers": [
+    {
+      "ref": "Lloyd, S. (2002), 'Computational Capacity of the Universe', Phys. Rev. Lett. 88, 237901 (arXiv:quant-ph/0110141)",
+      "apport": "Établit la borne ~10^120 opérations / ~10^90 bits (10^120 avec ddl gravitationnels) via le théorème de Margolus-Levitin et l'entropie maximale. Fournit l'échelle de la signature 'trajectoire d'information vs borne de Lloyd'. C'est une borne thermodynamique solide, pas une prédiction falsifiable."
+    },
+    {
+      "ref": "Smolin, L. (1997), 'The Life of the Cosmos' + 'Cosmological Natural Selection' (cf. arXiv:1302.1293, et entrée Wikipedia CNS)",
+      "apport": "Seule prédiction nettement falsifiable du corpus : masse maximale des étoiles à neutrons ≈1,6-2,0 M⊙ (argument du quark étrange optimisant la production de trous noirs). État 2026 : fortement défavorisée par J0740+6620 (2,08) et J0952-0607 (2,35) ; Smolin invoque la rotation/dépendance au modèle. Cible directe d'un module de test."
+    },
+    {
+      "ref": "Sharma, Czégel, Lachmann, Kempes, Walker, Cronin (2023), 'Assembly theory explains and quantifies selection and evolution', Nature 622, 321",
+      "apport": "Définit l'indice d'assemblage (nombre minimal d'étapes de construction réutilisant des sous-motifs) comme mesure de 'sélection' physique. Base de la signature 'indice d'assemblage morphologique', mais son extension hors chimie est contestée."
+    },
+    {
+      "ref": "Zenil et al. (2024), 'Assembly Theory Reduced to Shannon Entropy...' (arXiv:2408.15108 ; voir aussi PLOS Complex Systems 2024)",
+      "apport": "Montre que l'indice d'assemblage se reproduit par compression LZ/entropie de Shannon avec des algorithmes statistiques naïfs. Impose le bon modèle nul : tester l'assemblage des galaxies contre des mocks de simulation, pas seulement contre l'aléatoire."
+    },
+    {
+      "ref": "Aguilera, Millidge, Tschantz, Buckley (2021), 'How particular is the physics of the free energy principle?', Phys. Life Rev. 40 ; Biehl, Pollock, Kanai (2021) critique technique",
+      "apport": "Démontrent que la condition de frontière de Markov et l'absence d'asymétrie perception-action ne tiennent que sur un espace de paramètres étroit hors-équilibre. Justifie le test de découplage conditionnel avec nulle stricte et la quantification de la fréquence des 'vraies' frontières de Markov."
+    },
+    {
+      "ref": "Vanchurin, V. (2020), 'The World as a Neural Network', Entropy 22, 1210 (arXiv:2008.01540) ; suite 'Emergent field theories from neural networks' (arXiv:2411.08138, 2024)",
+      "apport": "Propose que l'univers fondamental est un réseau de neurones (mécanique entropique, dualité quantique/gravité émergente). Motive le 'terme mémoire/apprentissage' recherché dans la croissance des structures, mais sans signature observationnelle distinctive validée — reste spéculatif."
+    },
+    {
+      "ref": "Alexander, Cunningham, Lanier, Smolin, Stanojevic, Toomey, Wecker (2021), 'The Autodidactic Universe' (arXiv:2104.03902)",
+      "apport": "Formalise l'idée de lois physiques qui 's'apprennent' via modèles matriciels ↔ théories de jauge/gravité ↔ réseaux récurrents. Cadre conceptuel pour l'hypothèse 'l'univers prédit ce qu'il génère' ; aucune prédiction quantitative falsifiable proposée à ce jour."
+    },
+    {
+      "ref": "Contraintes multimessagers TOV (GW170817 + NICER, ~2,2-2,3 M⊙ ; compilations 2024-2025)",
+      "apport": "Fixent la limite TOV observationnelle vers 2,17-2,3 M⊙, paramètre clé pour évaluer si la prédiction de Smolin est réfutée. NICER a suspendu ses observations en juin 2025 (problème de pointage), gelant temporairement les nouvelles mesures de rayon."
+    }
+  ],
+  "falsifiabilite": "Verdict honnête, par degré de testabilité réelle aujourd'hui. (1) RÉELLEMENT FALSIFIABLE MAINTENANT, et déjà largement tranché : la prédiction de Smolin sur la masse maximale des étoiles à neutrons (~2 M⊙). Les données (PSR J0952-0607 à 2,35±0,17 ; J0740+6620 à 2,08±0,07 ; limite TOV multimessager ~2,2-2,3) défavorisent fortement la version naïve. Un module Python qui agrège le catalogue ATNF + GWTC et teste P(M_max > 2,0 M⊙) est trivial à écrire et constitue le test le plus propre du corpus — mais le résultat est essentiellement 'prédiction en difficulté', à nuancer par les caveats de rotation/dépendance au modèle des pulsars veuves noires. (2) FALSIFIABLE ET IMPLÉMENTABLE, non encore tranché : le test rétro-prédictif renforcé (évidence bayésienne + LOO-CV + nulle N-corps) et le terme mémoire non-markovien dans fσ8(z). Ces tests sont propres CAR le modèle nul est une vraie simulation gravitationnelle (Quijote/TNG) : si le terme mémoire gagne aussi sur les mocks, l'hypothèse est réfutée. C'est le cœur exploitable du dépôt AION. (3) TESTABLE COMME STRUCTURE STATISTIQUE, mais NON comme métaphysique : les tests de frontière de Markov (FEP) et d'asymétrie TE mesurent des quantités bien définies (information mutuelle conditionnelle, entropie de transfert dirigée). On peut falsifier 'les galaxies forment des frontières de Markov plus nettes que la gravité pure' ; on NE peut PAS falsifier 'l'univers fait de l'inférence active' — c'est une interprétation, pas une observable. La critique d'Aguilera/Biehl rend d'ailleurs probable que de vraies frontières de Markov soient rares. (4) NON FALSIFIABLE en l'état : 'l'univers est un réseau de neurones / calcule / apprend ses lois' (Vanchurin, autodidactic universe) et la borne de Lloyd. La borne de Lloyd est un majorant, pas une prédiction ; 'l'univers calcule' est compatible avec toute observation. La signature 'trajectoire d'information vs borne de Lloyd' ne discrimine en pratique que 'observé vs N-corps', pas 'calcul vs non-calcul'. L'indice d'assemblage morphologique est implémentable mais, vu Zenil, risque de ne mesurer que la compressibilité — il n'a de valeur probante que benchmarké contre des mocks de simulation. Règle générale du dépôt : aucune signature ne 'prouve' la vie/l'apprentissage cosmique ; chacune ne peut qu'établir un écart répliqué et significatif par rapport à un nul gravitationnel explicite.",
+  "claims_a_verifier": [
+    "La prédiction falsifiable de Smolin (sélection naturelle cosmologique) d'une masse maximale d'étoile à neutrons ~2,0 M⊙ est réfutée par les observations 2022-2026 (PSR J0952-0607 = 2,35 M⊙, J0740+6620 = 2,08 M⊙, limite TOV ~2,2-2,3 M⊙) — à vérifier contre les caveats de Smolin sur la rotation et la dépendance au modèle des masses de pulsars veuves noires.",
+    "L'indice d'assemblage de la théorie de l'assemblage (Sharma/Cronin/Walker, Nature 2023) se réduit pratiquement à l'entropie de Shannon / compression LZ et n'apporte rien de nouveau hors chimie (Zenil et al. 2024) — affirmation disputée par les auteurs originaux.",
+    "Le principe d'énergie libre de Friston s'applique à toute frontière de Markov (donc potentiellement aux structures cosmiques non-vivantes) — contredit par Aguilera et al. (2021) et Biehl et al. (2021) qui montrent que les conditions ne tiennent que sur un espace de paramètres étroit, hors-équilibre.",
+    "L'évolution des structures cosmiques contient un terme 'mémoire/apprentissage' détectable au-delà de la dynamique ΛCDM (hypothèse implicite de l'univers auto-apprenant de Vanchurin et de l'autodidactic universe) — non démontré ; aucune signature observationnelle distinctive n'a été validée à ce jour."
+  ],
+  "verdicts": [
+    {
+      "claim": "La prédiction falsifiable de Smolin (sélection naturelle cosmologique) d'une masse maximale d'étoile à neutrons ~2,0 M⊙ est réfutée par les observations 2022-2026 (PSR J0952-0607 = 2,35 M⊙, J0740+6620 = 2,08 M⊙, limite TOV ~2,2-2,3 M⊙) — à vérifier contre les caveats de Smolin sur la rotation et la dépendance au modèle des masses de pulsars veuves noires.",
+      "verdict": "confirme",
+      "justification": "L'affirmation survit à une recherche honnête de réfutation. (1) La prédiction est correctement énoncée : Smolin prédit en 1992 une limite ~1,6 M⊙ (EOS à condensat de kaons de Bethe-Brown), puis la révise lui-même dans arXiv:1202.3373 (2012) : « the correct prediction is UML_kaon < 2 M⊙ », précisant qu'une étoile à neutrons confirmée vers ~2,4 M⊙ « serait incompatible avec la prédiction de CNS » ; il maintient cette limite de 2,0 M⊙ dans Time Reborn (2013). (2) Les observations citées sont exactes et se sont même renforcées : J0952-0607 a été resserrée à 2,35 ± 0,11 M⊙ (Romani et al., ApJ, déc. 2025), soit >3σ au-dessus de 2,0 ; J0740+6620 = 2,08 ± 0,07 (délai Shapiro, confirmé par NICER 2024 à 2,073 ± 0,069) ; les inférences de la limite TOV donnent bien ~2,2-2,3 M⊙ (Kandel & Romani 2023 : M_TOV > 2,19 à 2σ ; Fan et al. 2024 : ~2,25 ; borne GW170817 < 2,33). (3) Les caveats invoqués ne sauvent pas la prédiction. Rotation : à 707 Hz, le gain de masse n'est que ~3-4 % (<0,1 M⊙), donnant une masse statique équivalente ~2,25 M⊙, toujours bien au-dessus de 2,0 ; J0740+6620 tourne lentement (346 Hz, effet négligeable). Dépendance au modèle des veuves noires : le risque est réel et documenté — Clark et al. 2023 (Nature Astronomy) ont révisé B1957+20 de 2,40 ± 0,12 à 1,81 ± 0,07 M⊙ via les éclipses gamma, prouvant que la méthode optique peut surestimer fortement — mais la réanalyse 2025 de J0952-0607 a traité ces systématiques (spectres modèles pour les vitesses radiales, photométrie améliorée) et la masse a tenu en se resserrant ; surtout, la réfutation ne repose pas sur J0952 seule : J0740+6620 (robuste) + J0348+0432 (2,01 ± 0,04) + les inférences TOV excluent indépendamment M_max ≤ 2,0. Contre-arguments résiduels relevés : (a) dans son papier de 1997 (astro-ph/9712189), Smolin fixait le seuil de réfutation « propre » à 2,5 M⊙ — non atteint par 2,35 ± 0,11 — mais ce seuil conservateur a été supplanté par sa propre reformulation de 2012 (<2,0) et l'EOS Bethe-Brown sous-jacente est de toute façon exclue par consensus depuis les pulsars de 2 M⊙ ; Brown, Lee & Rho (PRL 2008) avaient eux-mêmes déclaré qu'une étoile à neutrons >~2 M⊙ falsifierait toute la chaîne incluant CNS ; (b) J0740+6620 seul n'est qu'à ~1σ au-dessus de 2,0 — marginal isolément, décisif en combinaison ; (c) la réfutation de la prédiction n'équivaut pas à celle de l'idée CNS en général (hypothèse auxiliaire de Bethe-Brown), mais l'affirmation porte bien sur la prédiction. Deux corrections factuelles à l'affirmation : le « caveat sur la rotation » est mal attribué — il n'apparaît dans aucun des quatre papiers techniques de Smolin (1997, 2004, 2006, 2012), c'est une considération astrophysique externe ; et la prédiction était déjà sous forte tension dès 2010-2013 (1,97 et 2,01 M⊙, que Smolin jugeait « juste à l'intérieur » de la limite), les observations 2022-2026 fermant ce dernier interstice. Aucune défense experte du plafond ≤2,0 M⊙ n'existe dans la littérature actuelle ; aucune réponse publique de Smolin post-2022 n'a été trouvée ; même le papier pro-CNS de Synthese (2025) concède que « la proposition concrète de Smolin n'est peut-être pas viable » et traite la prédiction comme falsifiée.",
+      "sources": [
+        "https://arxiv.org/abs/astro-ph/9712189",
+        "https://arxiv.org/abs/hep-th/0612185",
+        "https://www.sciencedirect.com/science/article/abs/pii/S0378437104005801",
+        "https://arxiv.org/abs/1202.3373",
+        "https://arxiv.org/abs/0802.2997",
+        "https://link.aps.org/doi/10.1103/PhysRevLett.101.091101",
+        "https://arxiv.org/abs/2207.05124",
+        "https://arxiv.org/abs/2512.05099",
+        "https://iopscience.iop.org/article/10.3847/1538-4357/ae28c5",
+        "https://arxiv.org/abs/2301.10995",
+        "https://www.nature.com/articles/s41550-022-01874-x",
+        "https://iopscience.iop.org/article/10.3847/2041-8213/ac0a81",
+        "https://arxiv.org/abs/2406.14466",
+        "https://arxiv.org/abs/2306.06218",
+        "https://arxiv.org/abs/2407.06790",
+        "https://en.wikipedia.org/wiki/Cosmological_natural_selection",
+        "https://link.springer.com/article/10.1007/s11229-025-05189-y",
+        "https://www.iflscience.com/does-cosmological-natural-selection-explain-why-the-universe-seems-fine-tuned-for-life-74300"
+      ]
+    },
+    {
+      "verdict": "conteste",
+      "claim": "L'indice d'assemblage (Sharma/Cronin/Walker, Nature 2023) se reduit pratiquement a l'entropie de Shannon ou compression LZ et n'apporte rien de nouveau hors chimie (Zenil et al. 2024), affirmation disputee par les auteurs originaux.",
+      "justification": "Le debat est genuinement ouvert entre experts, d'ou conteste. La critique de Zenil est serieuse et peer-reviewed: Abrahao, Hernandez-Orozco, Kiani et Zenil (PLOS Complex Systems 2024) prouvent formellement que l'indice equivaut a la taille d'une grammaire compressante de type LZ et convergerait vers le taux d'entropie de Shannon, RLE, Huffman et LZW faisant aussi bien; ils soutiennent que la separation organique versus inorganique de Nature 2023 tient surtout a la longueur moleculaire. Des voix independantes (Johannes Jaeger PMC10978598, Philip Ball dans Chemistry World) jugent la theorie sur-vendue et sans explication nouvelle de la selection ou evolution. Mais la reduction ne peut etre confirmee comme fait etabli: les auteurs originaux ripostent dans une publication peer-reviewed (Kempes, Lachmann, Walker, Cronin et al., npj Complexity 2025) avec des contre-exemples ou l'indice differe de Shannon, Huffman et LZW, arguant que copy number plus equation d'assemblage capturent une causation absente de la compressibilite, et que l'Assembly Steps Problem est NP-complet. La controverse rebondit encore (Lukaszyk, IPI Letters 2025). Aucun arbitrage independant definitif n'a tranche; les deux camps publient en revues a comite de lecture. La these de reduction n'est donc ni etablie ni refutee: elle reste contestee.",
+      "sources": [
+        "https://journals.plos.org/complexsystems/article?id=10.1371/journal.pcsy.0000014",
+        "https://arxiv.org/abs/2408.15108",
+        "https://www.nature.com/articles/s44260-025-00049-9",
+        "https://ipipublishing.org/index.php/ipil/article/view/157",
+        "https://www.chemistryworld.com/opinion/will-the-assembly-theory-imbroglio-do-anything-for-evolution/4018232.article",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10978598/"
+      ]
+    },
+    {
+      "claim": "Le principe d'énergie libre de Friston s'applique à toute frontière de Markov (donc potentiellement aux structures cosmiques non-vivantes) — contredit par Aguilera et al. (2021) et Biehl et al. (2021) qui montrent que les conditions ne tiennent que sur un espace de paramètres étroit, hors-équilibre.",
+      "verdict": "confirme",
+      "justification": "L'affirmation résiste à une recherche honnête de réfutation et reflète fidèlement l'état de la littérature. Composante 1 (revendication universelle) : Friston formule effectivement le PEL comme « tout système dynamique aléatoire ergodique, doté d'un attracteur et d'une frontière de Markov, se comporte comme s'il minimisait l'énergie libre variationnelle de ses états » — formulation explicitement non restreinte au vivant (cf. « The Markov blankets of life », Royal Society Interface 2018, et les discussions sur rochers/thermostats). Cette portée large est donc bien attribuable à Friston. Composante 2 (réfutation par les critiques) : Aguilera, Millidge, Tschantz & Buckley (2021, Physics of Life Reviews) concluent que « les deux exigences du PEL — la condition de frontière de Markov et les restrictions strictes sur les flux solénoïdaux — ne sont valides que pour un espace de paramètres très étroit », et que le PEL « n'est pas directement applicable » même aux systèmes linéaires simples étudiés, avec une exigence d'absence d'asymétrie perception-action « inhabituelle pour les systèmes vivants ». Le cadre est celui des états stationnaires hors-équilibre (NESS) ; l'aspect « hors-équilibre » est renforcé par Bruineberg/Pollock et al., « Knitting a Markov blanket is hard when you are out-of-equilibrium » (2022) : la connectivité éparse ne garantit pas les frontières de Markov hors-équilibre, et celles-ci deviennent d'autant plus fragiles qu'on s'éloigne de l'équilibre (Lorenz couplés, Ising hors-équilibre). Test adversarial décisif : les réponses des partisans du PEL ne renversent pas ce résultat. Heins, Da Costa et al. (« Sparse coupling and Markov blankets », 2022) concèdent que le couplage épars ne suffit pas à produire une frontière de Markov et se bornent à préciser les conditions (densités gaussiennes) sous lesquelles elle émerge — admettant donc que les frontières de Markov sont « spéciales » et contraintes. Aucune critique n'a été rétractée. Contre-arguments / nuances signalés honnêtement : (a) l'attribution est légèrement imprécise pour Biehl, Pollock & Kanai (2021, Entropy), dont la contribution porte surtout sur la validité mathématique (le « free energy lemma » est faux pris au pied de la lettre sans hypothèses supplémentaires non énoncées ; les définitions de la frontière de Markov ne sont pas équivalentes) plutôt que littéralement sur un « espace de paramètres étroit hors-équilibre » — mais cela soutient la même thèse de non-applicabilité universelle ; (b) Biehl et al. précisent eux-mêmes que leurs objections « ne réfutent pas de façon concluante que les idées générales du PEL valent la peine d'être poursuivies » ; (c) le débat reste actif (multiples commentaires en 2022, reformulations de Friston vers une lecture instrumentale/normative du PEL). Ces nuances n'invalident pas l'affirmation : la revendication large est bien celle de Friston, et les deux papiers cités sont des critiques techniques réelles, évaluées par les pairs, dont le cœur (conditions restrictives, frontières de Markov non garanties hors-équilibre) est même reconnu par le camp du PEL.",
+      "sources": [
+        "https://arxiv.org/abs/2105.11203",
+        "https://www.mdpi.com/1099-4300/23/3/293",
+        "https://arxiv.org/pdf/2001.06408",
+        "https://arxiv.org/abs/2207.12914",
+        "https://arxiv.org/abs/2205.10190",
+        "https://royalsocietypublishing.org/rsif/article/15/138/20170792/35768/The-Markov-blankets-of-life-autonomy-active"
+      ]
+    },
+    {
+      "claim": "L'évolution des structures cosmiques contient un terme 'mémoire/apprentissage' détectable au-delà de la dynamique ΛCDM (hypothèse implicite de l'univers auto-apprenant de Vanchurin et de l'autodidactic universe) — non démontré ; aucune signature observationnelle distinctive n'a été validée à ce jour.",
+      "verdict": "confirme",
+      "justification": "L'affirmation (qui énonce une absence de démonstration et de signature validée) survit à une recherche adversariale honnête dans la littérature jusqu'à juin 2026. (1) Les papiers fondateurs sont explicitement théoriques : « The World as a Neural Network » de Vanchurin (Entropy, 2020) et « The Autodidactic Universe » d'Alexander, Smolin et al. (arXiv:2104.03902, 2021) ne formulent aucune prédiction observationnelle quantitative testée ; leurs suites (Vanchurin 2024-2026 : « Emergent field theories from neural networks », « Dataset-learning duality » ; « The Universe Learning Itself », arXiv:2512.16515, déc. 2025) restent conceptuelles, sans détection revendiquée. Sabine Hossenfelder a noté que l'hypothèse n'est « pas testable actuellement », et Vanchurin lui-même reconnaît un problème de falsifiabilité (tout phénomène peut être modélisé par un réseau de neurones). (2) Le test phénoménologique direct le plus proche est un RÉSULTAT NUL : la contrainte de juin 2026 sur la « mémoire cosmologique dissipative » (arXiv:2606.00227, BAO BOSS+DESI 2024 + Pantheon+) trouve un meilleur ajustement identique à ΛCDM (Δχ²<0,01), une amplitude de mémoire ε<0,05 (95% CL) et des critères d'information (ΔAIC=+6,0 ; ΔBIC=+9,9) favorisant fortement ΛCDM. (3) Contre-arguments examinés et écartés : (a) la préférence DESI DR2 (2025) pour une énergie sombre dynamique w0waCDM (2,8-4,2σ) est le candidat le plus sérieux d'écart à ΛCDM, mais elle est sous le seuil de découverte (5σ), contestée — le biais des supernovae à bas redshift (DESY5 low-z) réduit la préférence sous 2σ selon plusieurs réanalyses (arXiv:2502.04212 ; revue critique arXiv:2512.10585 concluant que ΛCDM n'est pas encore remis en cause) — et surtout elle n'est interprétée par personne dans la littérature comme un terme « mémoire/apprentissage » au sens de Vanchurin ; (b) la variation des constantes fondamentales (signature naturelle d'un univers apprenant) : le dipôle α de Webb et al. (~4σ) a été attribué à des distorsions de calibration en longueur d'onde, et les mesures de haute précision ESPRESSO (2022-2024) donnent des résultats nuls. Aucune réanalyse, réplication ou détection validée d'une signature distinctive d'apprentissage cosmique n'a été identifiée. Verdict : l'affirmation est confirmée — l'hypothèse demeure non démontrée et sans signature observationnelle validée, les recherches directes de termes de mémoire donnant des résultats nuls.",
+      "sources": [
+        "https://arxiv.org/abs/2104.03902",
+        "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7712105/",
+        "https://arxiv.org/html/2606.00227",
+        "https://arxiv.org/abs/2502.04212",
+        "https://arxiv.org/html/2512.10585",
+        "https://academic.oup.com/mnrasl/article/544/1/L121/8296952",
+        "https://www.arxiv.org/pdf/2512.16515v1",
+        "https://arxiv.org/abs/2411.08138",
+        "https://www.aanda.org/articles/aa/full_html/2022/02/aa42257-21/aa42257-21.html",
+        "https://bigthink.com/hard-science/the-universe-may-be-a-giant-neural-network-heres-why/",
+        "https://futurism.com/physicist-entire-universe-neural-network",
+        "https://astrobites.org/2025/10/06/desi-dr2-part3/"
+      ]
+    }
+  ]
+}

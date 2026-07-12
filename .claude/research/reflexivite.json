@@ -1,0 +1,221 @@
+{
+  "claims_a_verifier": [
+    "Le théorème de Wolpert (Physica D 2008, arXiv:0708.1362) implique qu'aucun univers ne peut contenir deux 'strong inference devices' distincts capables de s'inférer mutuellement avec certitude — la portée exacte (hypothèses de distinguabilité, cadre déterministe) et l'applicabilité à des prédicteurs probabilistes restent à vérifier dans le texte formel.",
+    "Le Fermi-LAT Light Curve Repository donne accès public (CSV + API) aux courbes de lumière gamma de 1525 sources variables avec binning 3/7/30 jours, mis à jour en continu (Abdollahi et al. 2023, ApJS, arXiv:2301.01607).",
+    "Le transfert d'information vent solaire → magnétosphère est fortement asymétrique (TE retour magnétosphère→vent solaire négligeable), avec des lags caractéristiques ~10-30 min pour Bz→AE/SYM-H (Wing et al. 2016 ; Manshour, Balasis et al. 2021) — utilisable comme calibration négative d'un indice de réflexivité.",
+    "Les courbes de lumière OVRO 40m à 15 GHz (~1800 blazars, 2x/semaine depuis 2008) ne sont PAS intégralement en libre téléchargement : l'accès complet se fait 'sur demande' sous la Data Usage Policy de l'équipe OVRO ; seuls des sous-ensembles publiés (data releases par source) sont directement téléchargeables."
+  ],
+  "datasets": [
+    {
+      "nom": "NASA OMNIWeb / CDAWeb (OMNI2)",
+      "acces": "https://omniweb.gsfc.nasa.gov (formulaire + FTP/HTTPS, CSV/ASCII) ; résolutions 1 min / 5 min / horaire depuis 1963 ; paramètres vent solaire (Bz, V, n, pression) + indices AE, SYM-H, Kp, Dst",
+      "usage": "Calibration NÉGATIVE de l'indice de réflexivité : couplage fort mais quasi unidirectionnel (driver→réponse), le TE retour doit être ~0. Reproduction des résultats Wing/Johnson comme test d'intégration du module."
+    },
+    {
+      "nom": "SILSO — Sunspot Index (Royal Observatory of Belgium)",
+      "acces": "https://www.sidc.be/SILSO/datafiles — CSV/TXT en libre téléchargement, nombre de taches solaires quotidien/mensuel depuis 1818/1749",
+      "usage": "Série 'moteur' solaire à coupler avec l'indice géomagnétique aa : second cas de calibration unidirectionnelle, longue (>200 ans), pour valider les estimateurs TE/PID sur séries longues."
+    },
+    {
+      "nom": "Indice géomagnétique aa (ISGI) et AE/Dst/SYM-H (WDC Kyoto)",
+      "acces": "http://isgi.unistra.fr (aa depuis 1868, CSV) ; https://wdc.kugi.kyoto-u.ac.jp (AE, Dst, ASY/SYM, téléchargement libre)",
+      "usage": "Série 'réponse' terrestre pour la paire soleil→Terre ; permet le test de symétrie TE(SSN→aa) vs TE(aa→SSN) attendu fortement asymétrique."
+    },
+    {
+      "nom": "Fermi-LAT Light Curve Repository (LCR)",
+      "acces": "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/LightCurveRepository/ — 1525 sources variables du catalogue 4FGL, binning 3/7/30 jours, flux + indices photon, téléchargement CSV/JSON par source et API HTTP",
+      "usage": "Bande gamma des paires multi-bandes AGN/blazars ; cible principale de l'indice de réflexivité appliqué à un système astrophysique à rétroaction."
+    },
+    {
+      "nom": "OVRO 40m blazar monitoring (15 GHz)",
+      "acces": "Site du programme OVRO (Caltech) ; ~1800 blazars observés 2x/semaine depuis 2008 ; data releases partielles publiques par publication, jeu complet sur demande sous Data Usage Policy",
+      "usage": "Bande radio des mêmes blazars (croisement par nom 4FGL/CGRaBS) ; le sens attendu gamma→radio (lags de ~10-150 jours, Max-Moerbeck et al. 2014) sert de cas 'chaîne unidirectionnelle' à distinguer d'une vraie boucle."
+    },
+    {
+      "nom": "ASAS-SN Sky Patrol (photométrie optique)",
+      "acces": "https://asas-sn.osu.edu / Sky Patrol v2 — photométrie V/g publique de tout le ciel depuis ~2012, requête par coordonnées, CSV",
+      "usage": "Troisième bande (optique) pour les triplets radio/optique/gamma : nécessaire au PID (2 sources + 1 cible) sur un même blazar."
+    },
+    {
+      "nom": "IllustrisTNG (API publique)",
+      "acces": "https://www.tng-project.org/api — clé gratuite ; merger trees SubLink, ~100 snapshots, champs SubhaloBHMdot, masses de gaz, SFR, par subhalo",
+      "usage": "Boucle AGN-halo en simulation : trajectoires temporelles (taux d'accrétion du trou noir vs état thermique/gazeux du halo) pour mesurer une TE bidirectionnelle de population — la boucle perception-action astrophysique la mieux documentée."
+    },
+    {
+      "nom": "Paramètres cosmologiques Planck 2018",
+      "acces": "Intégrés dans astropy.cosmology (Planck18) ; chaînes complètes sur le Planck Legacy Archive",
+      "usage": "Module 'budget d'auto-observation' : calcul des horizons, de l'entropie d'horizon et des bornes de Landauer/Lloyd en fonction du redshift."
+    }
+  ],
+  "etat_de_l_art": "Le programme de Wheeler (« it from bit », univers participatif, le diagramme en U de l'œil qui regarde l'univers qui l'a engendré) reste en 2025-2026 un cadre heuristique, pas une théorie testable : les expériences à choix retardé (jusqu'à l'échelle cosmique, Ma et al.) confirment la mécanique quantique standard, pas une ontologie participative. Ce qui est ÉTABLI : (1) les bornes physiques sur ce qu'un observateur interne peut savoir — Lloyd (~10^120 opérations, ~10^90 bits pour l'univers observable), Bekenstein/Bousso, Landauer (vérifié expérimentalement, Bérut et al. 2012), prolongées au cas d'un horizon cosmologique de Sitter (Krauss & Starkman 2004 ; Trivedi 2024) ; (2) le théorème de Wolpert (2008) : deux « dispositifs d'inférence forts » ne peuvent pas se prédire mutuellement avec certitude — la version formelle, non quantique, de la limite des « deux consciences qui se regardent » ; (3) la boîte à outils information-théorique : entropie de transfert (Schreiber 2000), TE effective corrigée par surrogates (Marschinski & Kantz 2002), surrogates IAAFT, PID (Williams & Beer 2010) avec forme fermée gaussienne (Barrett 2015) ; (4) son application réussie au couplage vent solaire–magnétosphère (Wing et al. 2016 ; Manshour/Balasis 2021), qui révèle un transfert dirigé, asymétrique, avec lags physiques — un « regard à sens unique » ; (5) la boucle de rétroaction AGN–halo (accrétion froide chaotique, cavités X, critère t_cool/t_ff≈10 ; Gaspari et al., jusqu'aux papiers BlackHoleWeather 2026), boucle fermée auto-régulée la mieux documentée en astrophysique. Ce qui est CONTESTÉ : l'unicité de la mesure de redondance du PID (résultats d'inconsistance publiés fin 2025) ; l'interprétation causale de l'asymétrie de TE (confondants, échantillonnage irrégulier) ; les estimations « informationnelles » médiatisées type Vopson ; la testabilité du darwinisme quantique au-delà de la décohérence. Ce qui est SPÉCULATIF : toute datation d'une « auto-observation cosmique » (époque habitable de Loeb à z≈100-137 ; premiers observateurs réels probablement z<1) ; l'assimilation de la boucle AGN à une « perception-action » cognitive ; l'idée que la réflexivité univers↔observateur soit mesurable en tant que telle — il n'en existe qu'une réalisation, sans ensemble statistique. La voie praticable : mesurer la modélisation mutuelle entre sous-systèmes physiques couplés, avec des modèles nuls stricts.",
+  "falsifiabilite": "RÉELLEMENT TESTABLE AUJOURD'HUI : (1) l'existence et le degré de modélisation mutuelle entre deux sous-systèmes physiques couplés — l'indice de réflexivité (TE bidirectionnelle effective + surrogates IAAFT/time-shift) est falsifiable au sens fort : il a des cas de contrôle négatifs connus (vent solaire→magnétosphère, taches solaires→aa : couplage fort mais unidirectionnel, R doit être ≈0) et des cas positifs attendus (boucle AGN-halo dans IllustrisTNG : R>0 si le feedback loop est réel dans la simulation) ; toute déviation est détectable et chiffrable. (2) La part synergique du PID gaussien (forme fermée, numpy pur) est calculable et comparable à des surrogates — mais son interprétation dépend du choix de la mesure de redondance (non-unicité contestée, résultats d'inconsistance 2025) : il faut reporter plusieurs variantes (MMI, BROJA sur version discrétisée) et n'affirmer que ce qui est robuste aux variantes. (3) Le budget informationnel d'auto-observation μ(z) est un calcul de bornes reproductible (Lloyd/Bekenstein/Landauer + Planck 2018), pas un test d'hypothèse : il borne ce qu'un observateur interne PEUT savoir (~10^90-10^122 bits d'horizon contre ~10^15-10^45 bits pour une biosphère), il ne mesure aucune « conscience ». NON TESTABLE : la thèse ontologique de Wheeler (la participation de l'observateur « crée » le réel) — aucune prédiction discriminante par rapport à la mécanique quantique standard ; la question « l'univers se regarde-t-il lui-même » au sens fort — une seule réalisation, pas d'ensemble, pas de contrefactuel observable ; la datation de la première « auto-modélisation » cosmique — l'époque habitable de Loeb est une borne de possibilité thermodynamique, pas une détection. PIÈGES MÉTHODOLOGIQUES à déclarer dans le code : TE biaisée sur séries courtes/irrégulières (d'où ETE + surrogates obligatoires), asymétrie de TE ≠ causalité garantie (confondants, variables cachées), et le risque majeur de cette thématique : confondre « boucle de rétroaction physique » (testable, banale) et « réflexivité consciente » (non testable). Le module doit afficher cette distinction dans sa documentation et ses sorties.",
+  "papiers": [
+    {
+      "ref": "Wheeler J.A. (1990), « Information, Physics, Quantum: The Search for Links », in Complexity, Entropy and the Physics of Information",
+      "apport": "Source primaire de « it from bit » et de l'univers participatif (diagramme en U de l'œil) ; définit la question philosophique que le module opérationnalise — sans proposer lui-même de test."
+    },
+    {
+      "ref": "Lloyd S. (2002), « Computational capacity of the universe », PRL 88:237901, arXiv:quant-ph/0110141",
+      "apport": "Borne le contenu computationnel de l'univers observable : ≤10^120 opérations sur ≤10^90 bits (10^122 avec gravité) ; dénominateur du ratio d'auto-modélisation μ(z)."
+    },
+    {
+      "ref": "Krauss L.M. & Starkman G.D. (2004), « Universal limits on computation », arXiv:astro-ph/0404510",
+      "apport": "Dans un univers en accélération, l'information totale qu'un observateur interne pourra jamais acquérir est finie (~10^120 bits) ; fonde la version « futur » du budget d'auto-observation."
+    },
+    {
+      "ref": "Wolpert D.H. (2008), « Physical limits of inference », Physica D 237:1257, arXiv:0708.1362",
+      "apport": "Théorèmes d'impossibilité non quantiques : deux « strong inference devices » ne peuvent coexister en se prédisant mutuellement avec certitude — ancre formelle du thème « deux consciences qui se regardent » et justification d'un indice de réflexivité nécessairement partiel (R<1)."
+    },
+    {
+      "ref": "Schreiber T. (2000), « Measuring information transfer », PRL 85:461",
+      "apport": "Définition de l'entropie de transfert TE(X→Y), la brique de base directionnelle de l'indice de réflexivité."
+    },
+    {
+      "ref": "Marschinski R. & Kantz H. (2002), « Analysing the information flow between financial time series », Eur. Phys. J. B 30:275",
+      "apport": "TE effective (ETE) : soustraction de la TE sur données mélangées pour corriger le biais de petit échantillon — indispensable sur des courbes de lumière de quelques centaines de points."
+    },
+    {
+      "ref": "Schreiber T. & Schmitz A. (2000), « Surrogate time series », Physica D 142:346",
+      "apport": "Surrogates IAAFT préservant spectre et distribution marginale : le modèle nul de référence pour déclarer une TE « significative »."
+    },
+    {
+      "ref": "Williams P.L. & Beer R.D. (2010), « Nonnegative decomposition of multivariate information », arXiv:1004.2515",
+      "apport": "Cadre PID original (redondance/unique/synergie) ; la synergie est la quantité qui distingue la co-modélisation véritable de la simple redondance corrélative."
+    },
+    {
+      "ref": "Barrett A.B. (2015), « Exploration of synergistic and redundant information sharing in static and dynamical Gaussian systems », PRE 91:052802",
+      "apport": "PID en forme fermée pour variables gaussiennes (mesure MMI) : calculable en numpy pur à partir de matrices de covariance — la voie d'implémentation concrète du module PID."
+    },
+    {
+      "ref": "Wing S., Johnson J.R. et al. (2016), « Information theoretical approach to discovering solar wind drivers of the outer radiation belt », JGR Space Physics 121:9378",
+      "apport": "Démonstration de référence de TE/CMI sur le couplage soleil-Terre, lags physiques retrouvés (ex. vitesse du vent → électrons MeV à ~2 jours) ; cas de calibration de l'indice."
+    },
+    {
+      "ref": "Manshour P., Balasis G. et al. (2021), « Causality and Information Transfer Between the Solar Wind and the Magnetosphere–Ionosphere System », Entropy 23(4):390",
+      "apport": "TE conditionnée bien faite sur AE/SYM-H : montre que des liens apparents (substorms→storms) disparaissent après conditionnement — leçon méthodologique directe pour éviter les fausses boucles."
+    },
+    {
+      "ref": "Gaspari M. et al. (2016-2026) : « The self-regulated AGN feedback loop: the role of chaotic cold accretion », arXiv:1511.02871, et « BlackHoleWeather — Chaotic cold accretion across the meso-scale », arXiv:2605.27504",
+      "apport": "La boucle AGN-halo documentée (condensation→pluie froide→accrétion boostée→chauffage→arrêt de condensation→re-refroidissement) : le système astrophysique « perception-action » de référence, avec observables X/Hα/CO et critère t_cool/t_ff."
+    },
+    {
+      "ref": "Abdollahi S. et al. (2023), « The Fermi-LAT Light Curve Repository », ApJS 265:31, arXiv:2301.01607",
+      "apport": "Décrit le LCR : 1525 sources variables, binning 3/7/30 jours, accès public — la source de données gamma du module blazar."
+    },
+    {
+      "ref": "Max-Moerbeck W. et al. (2014), « Time correlation between the radio and gamma-ray activity in blazars and the production site of the gamma-ray emission », MNRAS 445:428",
+      "apport": "Lags radio-gamma mesurés (gamma précède la radio) avec significance testing par courbes de lumière simulées (PSD en loi de puissance) — fournit à la fois l'attendu « chaîne unidirectionnelle » et la recette exacte du modèle nul DRW/loi de puissance."
+    },
+    {
+      "ref": "Loeb A. (2014), « The habitable epoch of the early universe », Int. J. Astrobiology 13:337, arXiv:1312.0613",
+      "apport": "Borne inférieure spéculative de l'auto-observation cosmique : eau liquide possible quand T_CMB≈0-100°C (z≈100-137, t≈10-17 Myr) ; à citer comme borne de possibilité, pas comme détection."
+    },
+    {
+      "ref": "Trivedi O. (2024), « Landauer's principle and information at the cosmological horizon », arXiv:2407.15231",
+      "apport": "Relie le coût de Landauer à l'information de l'horizon cosmologique — mise à jour récente pour le module de bornes μ(z)."
+    },
+    {
+      "ref": "« Novel Inconsistency Results for Partial Information Decomposition » (déc. 2025), arXiv:2512.16662",
+      "apport": "État du débat : les axiomes de redondance du PID restent mutuellement incompatibles — impose de reporter plusieurs mesures PID et de ne conclure que sur les résultats robustes aux variantes."
+    },
+    {
+      "ref": "Bérut A. et al. (2012), « Experimental verification of Landauer's principle », Nature 483:187",
+      "apport": "Le coût thermodynamique de l'effacement d'un bit est vérifié expérimentalement : la chaîne Landauer→budget informationnel d'un observateur repose sur de la physique établie, pas sur une conjecture."
+    }
+  ],
+  "signatures": [
+    {
+      "nom": "R-index : indice de réflexivité par entropie de transfert bidirectionnelle effective",
+      "principe": "Deux systèmes « se regardent » au sens opérationnel si chacun contient de l'information prédictive sur le futur de l'autre, au-delà de l'autoprédiction et au-delà de ce qu'expliquent le spectre et la corrélation linéaire. Un couplage maître-esclave (vent solaire→Terre) donne une TE quasi unidirectionnelle ; une boucle fermée (rétroaction) donne deux TE significatives. Le théorème de Wolpert garantit que la réflexivité parfaite est impossible : R mesure une réflexivité partielle, bornée.",
+      "observable": "R = min(z_{A→B}, z_{B→A}) où z est le z-score de la TE effective contre la distribution surrogate ; et l'asymétrie Δ = (ETE_{A→B} − ETE_{B→A}) / (ETE_{A→B} + ETE_{B→A}) ∈ [−1,1]. Réflexif si les deux p-values < 0,01 (corrigées) ; unidirectionnel si une seule ; découplé sinon.",
+      "methode": "(1) Charger x_t, y_t ; mettre sur grille temporelle commune (binning ou interpolation linéaire, en marquant les gaps >3 pas pour exclusion) ; passer en log les flux ; standardiser. (2) Choisir le délai d'embedding τ au premier minimum de l'auto-information mutuelle (histogramme 16 bins), dimension k∈{1,2,3}. (3) Estimer TE(X→Y) = I(Y_{t+1} ; X_t^{(k)} | Y_t^{(k)}) avec l'estimateur KSG (k=4 voisins, scipy.spatial.cKDTree, formule de Frenzel-Pompe pour l'IM conditionnelle) ; en parallèle une version ordinale/symbolique (motifs de permutation d'ordre 3) comme contrôle de robustesse. (4) ETE = TE − moyenne(TE sur 100 block-shuffles de X, blocs de longueur ~temps d'autocorrélation). (5) Modèle nul : 500 surrogates IAAFT de X (implémentation numpy : itérer ajustement du spectre par FFT et de la distribution par rank-remapping, ~100 itérations) + 500 time-shifts circulaires de X (décalage aléatoire > temps de décorrélation) ; p-value empirique = fraction de surrogates avec TE ≥ TE observée ; z-score. (6) Faire de même pour Y→X ; R = min des deux z-scores. (7) Contrôle anti-corrélation : recalculer la TE en conditionnant sur X_{t−lag*} où lag* = pic de cross-corrélation ; la réflexivité doit survivre au conditionnement sinon c'est un simple lag commun. (8) Reporter R, Δ, lags optimaux, p-values des deux directions.",
+      "modele_nul": "Trois nuls emboîtés : (a) surrogates IAAFT (détruisent le couplage dirigé, préservent spectre+distribution de chaque série) ; (b) time-shift circulaire (préserve tout sauf l'alignement) ; (c) paires « mortes » simulées : processus CAR(1)/damped random walk ajustés au PSD de chaque série puis échantillonnés sur les mêmes dates (recette Max-Moerbeck 2014) — un univers où les deux séries ne se voient pas du tout.",
+      "donnees_publiques": "Calibration négative : OMNI (omniweb.gsfc.nasa.gov, CSV horaire, Bz/V/n) vs AE et SYM-H (WDC Kyoto) — attendu : TE forte solaire→Terre avec lag 10-30 min, TE retour nulle, donc R≈0. Calibration longue : SILSO sunspot number (sidc.be/SILSO, CSV mensuel depuis 1749) vs indice aa (ISGI, depuis 1868). Cible : paires gamma/radio du même blazar — Fermi-LAT Light Curve Repository (CSV/API, binning 7 j) x OVRO 15 GHz (data releases publiques par source)."
+    },
+    {
+      "nom": "S-index : synergie PID de co-modélisation (gaussien en forme fermée)",
+      "principe": "La corrélation et même la TE peuvent venir d'un facteur commun. La signature plus exigeante d'une « modélisation mutuelle » est la synergie : le futur de A n'est bien prédit que par la COMBINAISON du passé de A et du passé de B (et réciproquement). Le PID sépare exactement cette part synergique de la redondance (facteur commun) et de l'information unique.",
+      "observable": "Fraction synergique S_A = Syn(X^-, Y^- ; X_{t+h}) / I(X^-,Y^- ; X_{t+h}) et S_B (rôles inversés) ; indice de co-modélisation C = sqrt(S_A · S_B), avec p-values contre surrogates.",
+      "methode": "(1) Construire les vecteurs retardés X^- = (x_t, x_{t−τ}, x_{t−2τ}), Y^- idem, cible x_{t+h} pour h balayé sur une grille de lags physiques. (2) Standardiser ; estimer la matrice de covariance jointe Σ (numpy.cov). (3) Toutes les informations mutuelles gaussiennes en forme fermée : I(A;B) = 0.5·ln(det Σ_A · det Σ_B / det Σ_{AB}). (4) PID MMI de Barrett 2015 : Red = min(I(X^-;cible), I(Y^-;cible)) ; Unique_X = I(X^-;cible) − Red ; Syn = I(X^-,Y^-;cible) − I(X^-;cible) − I(Y^-;cible) + Red. (5) Robustesse à la non-unicité du PID : recalculer sur version discrétisée en quartiles avec l'estimateur BROJA-2PID (package dit, ou réimplémentation par optimisation convexe scipy.optimize sur les distributions jointes 4x4x4) ; ne retenir que les conclusions où MMI et BROJA concordent en signe. (6) Significance : 500 surrogates IAAFT indépendants de Y → distribution nulle de Syn ; et « paires croisées » (X du blazar i, Y du blazar j≠i, mêmes dates) comme nul empirique. (7) Reporter S_A, S_B, C, h optimal, accord MMI/BROJA.",
+      "modele_nul": "(a) Surrogates IAAFT de la seconde série (détruit tout couplage, garde l'autostructure) ; (b) paires croisées entre objets physiquement indépendants observés aux mêmes dates (contrôle des artefacts d'échantillonnage et de saisonnalité) ; (c) processus VAR(1) gaussien ajusté aux autocorrélations individuelles mais avec couplage croisé mis à zéro.",
+      "donnees_publiques": "SILSO (sunspots) + aa (ISGI) en calibration ; triplets blazar radio/optique/gamma : OVRO 15 GHz + ASAS-SN Sky Patrol (asas-sn.osu.edu, CSV public) + Fermi-LAT LCR, croisés par position 4FGL."
+    },
+    {
+      "nom": "Boucle AGN-halo comme boucle perception-action : TE bidirectionnelle de population dans IllustrisTNG",
+      "principe": "La rétroaction AGN (le halo refroidit → la pluie froide nourrit le trou noir → l'AGN chauffe → la condensation s'arrête → le halo re-refroidit) est la boucle fermée astrophysique la mieux documentée (chaotic cold accretion, Gaspari et al.). Si l'indice de réflexivité est un bon détecteur de boucle, il DOIT la détecter dans une simulation où elle est implémentée par construction — c'est le test positif contrôlé du pipeline, et une quantification inédite (la TE n'a apparemment jamais été appliquée à ces trajectoires).",
+      "observable": "TE poolée de population : TE(Mdot_BH → f_gaz_froid du halo) ET TE(f_gaz_froid → Mdot_BH) sur l'ensemble des trajectoires de subhalos massifs ; la boucle est détectée si les DEUX directions sont significatives (R_population > 0), contrairement au cas soleil-Terre.",
+      "methode": "(1) Via l'API TNG (clé gratuite, requêtes HTTP json), extraire pour ~1000 subhalos de M_halo > 10^12.5 M_sun les trajectoires SubLink : SubhaloBHMdot, masse de gaz froid (ou SFR comme proxy), masse de gaz total, sur les ~100 snapshots ; interpoler sur une grille régulière en temps cosmique. (2) Différencier en log (Δlog par pas) pour stationnariser. (3) TE poolée : concaténer les triplets (cible_{t+1}, source_t, cible_t) de tous les halos et estimer une seule TE KSG sur l'échantillon poolé (résout le problème des séries individuelles trop courtes, ~100 points). (4) Nul : permutation inter-halos — apparier Mdot_BH du halo i avec le gaz du halo j≠i de masse comparable (préserve toutes les statistiques marginales et la cosmologie commune, détruit la boucle locale) ; 500 permutations → p-values. (5) Contrôle de masse : refaire par bins de masse pour exclure que la « boucle » soit un simple effet de croissance commune ; conditionner la TE sur la masse du halo. (6) Comparer aux halos de faible masse (feedback AGN sous-dominant) : la bidirectionnalité doit s'affaiblir — prédiction interne falsifiable.",
+      "modele_nul": "Appariement permuté inter-halos à masse fixée (détruit la boucle, garde l'évolution cosmique commune) ; et comparaison différentielle haute masse (boucle AGN active) vs basse masse (boucle supposée faible) — le contraste est la signature, pas la valeur absolue.",
+      "donnees_publiques": "IllustrisTNG (TNG100-1 et TNG300-1), API publique www.tng-project.org/api (clé gratuite, requêtes JSON/HDF5) ; champs des merger trees SubLink documentés sur le site."
+    },
+    {
+      "nom": "mu(z) : chronologie du budget informationnel d'auto-observation",
+      "principe": "Rendre le diagramme de l'œil de Wheeler quantitatif et daté : à chaque époque, quel rapport entre (i) l'information qu'un sous-système interne hors équilibre peut physiquement acquérir/traiter (bornes de Landauer sur le flux d'énergie libre disponible, Bekenstein sur sa taille, Lloyd sur sa vitesse) et (ii) l'information totale de l'univers observable (entropie d'horizon) ? L'« auto-observation » devient possible quand μ>0 ET que des structures dissipatives existent — une chronologie de bornes, pas une détection de conscience.",
+      "observable": "Courbe μ(z) = B_obs(z)/B_tot(z) avec trois jalons quantifiés : z≈100-137 (fenêtre thermique de Loeb, borne de possibilité), z≈15-20 (premières étoiles = premières machines dissipatives complexes), z≲1 (pic de planètes telluriques âgées, observateurs plausibles) ; plus la valeur asymptotique future (borne de Krauss-Starkman ~10^120 bits).",
+      "methode": "(1) astropy.cosmology.Planck18 : calculer pour une grille de z l'horizon des particules, l'horizon des événements, T_CMB(z)=2.725(1+z) K. (2) B_tot(z) = A_horizon/(4 l_P^2 ln2) (entropie de Bekenstein-Hawking de l'horizon apparent, en bits). (3) B_obs(z) pour un observateur étalon : puissance stellaire interceptée par une planète type (L=1.7e17 W pour la Terre) × durée de vie stellaire / (k_B·T_env(z)·ln2), avec T_env(z)=max(T_planète, T_CMB(z)) — le coût Landauer croît avec T_CMB, ce qui ferme la fenêtre à haut z. (4) Pondérer par l'histoire de formation stellaire (Madau & Dickinson 2014, table publique) et la distribution d'âge des planètes telluriques pour produire une densité d'« observateurs possibles » n_obs(z). (5) Produire μ(z) et son intégrale cumulée ; analyse de sensibilité (paramètres cosmologiques, choix de T_env, efficacité de calcul ε∈[10^-6,1]). (6) Sortie : la première époque z* où μ(z)>10^-100 (seuil arbitraire affiché comme tel) et le tableau des jalons.",
+      "modele_nul": "Pas un test d'hypothèse mais un calcul de bornes encadrantes : borne supérieure = univers computationnellement saturé (Lloyd, tous les degrés de liberté calculent) ; borne inférieure = biosphère terrestre seule. Le « nul » épistémique est μ=0 (univers sans sous-système dissipatif auto-modélisant) ; le module doit afficher explicitement que la position réelle entre les bornes est inconnue.",
+      "donnees_publiques": "Paramètres Planck 2018 (astropy built-in) ; table SFR cosmique de Madau & Dickinson 2014 (arXiv:1403.0007, table publique) ; constantes CODATA (scipy.constants). Aucune donnée propriétaire — module 100% reproductible."
+    }
+  ],
+  "theme": "\"Deux consciences qui se regardent\" : la boucle réflexive univers-observateur — univers participatif de Wheeler, budget informationnel de l'auto-observation cosmique, et indice de réflexivité par modélisation mutuelle (TE bidirectionnelle + PID) entre systèmes couplés",
+  "verdicts": [
+    {
+      "claim": "Le théorème de Wolpert (Physica D 2008, arXiv:0708.1362) implique qu'aucun univers ne peut contenir deux 'strong inference devices' distincts capables de s'inférer mutuellement avec certitude — la portée exacte (hypothèses de distinguabilité, cadre déterministe) et l'applicabilité à des prédicteurs probabilistes restent à vérifier dans le texte formel.",
+      "verdict": "confirme",
+      "justification": "Vérification directe du texte formel (PDF arXiv:0708.1362 extrait et lu intégralement). Le cœur de l'affirmation est exact et même légèrement plus faible que le résultat prouvé : le Théorème 3 énonce « No two devices can strongly infer each other » et Wolpert précise explicitement qu'il ne requiert PAS la distinguabilité (contrairement au Théorème 1 sur l'inférence faible mutuelle, où elle est cruciale). Un « strong inference device » (terme de l'abrégé) = « universal device » (section 6.1) : un dispositif qui infère fortement tous les autres dispositifs de sa réalité ; le Théorème 3 implique donc immédiatement « no reality can contain more than one universal device » (le « monotheism theorem »), sans hypothèse de distinguabilité ni même de distinction des dispositifs (aucun dispositif ne peut s'inférer fortement lui-même). Les réserves de l'affirmation se résolvent ainsi : (1) la distinguabilité n'est nécessaire que pour la version faible (Thm. 1) — et l'inférence faible mutuelle EST possible entre dispositifs non distinguables, limite de portée réelle ; (2) le cadre est bien non probabiliste (« avec certitude » : l'inférence doit réussir pour toute worldline u ∈ U ; le formalisme n'exige toutefois pas que les lois physiques soient déterministes, U pouvant être n'importe quel ensemble de worldlines) ; (3) pour les prédicteurs probabilistes, l'impossibilité absolue ne se transfère pas : la section 8 ne donne qu'un compromis quantitatif (Prop. 6 : ε1·ε2 ≤ 1/4 pour deux dispositifs de distinguabilité informationnelle maximale, α=β=1/2) et les analogues stochastiques de l'inférence forte sont déclarés « beyond the scope of this paper » — la prudence de l'affirmation sur ce point était donc justifiée. Contre-arguments cherchés et trouvés : aucune réfutation publiée, aucun erratum, aucun échec de réplication (littérature jusqu'à 2026 ; ~60 papiers citants examinés via Semantic Scholar). Les critiques existantes sont interprétatives, non techniques : Gijsbers (2021) soutient que l'imprédictibilité de ce type de résultats relève de la calculabilité (halting problem) plutôt que de l'« embeddedness » physique (réplique de Rummens 2022) ; des essais déflationnistes (Starks) y voient une reformulation du paradoxe du menteur à portée physique discutable. Ces critiques contestent la signification philosophique, pas la validité du théorème, dont la preuve (diagonalisation, appendice) est courte et vérifiable, publiée dans une revue à comité de lecture. Limites de portée à noter : le théorème s'applique à des dispositifs définis sur le même U (même réalité) et ne dit rien des prédicteurs approximatifs ou probabilistes au-delà de la borne de la Prop. 6.",
+      "sources": [
+        "https://arxiv.org/abs/0708.1362",
+        "https://www.sciencedirect.com/science/article/abs/pii/S0167278908001243",
+        "https://www.santafe.edu/news-center/news/new-proof-shows-fundamental-limits-scientific-knowledge",
+        "https://phys.org/news/2018-05-proof-reveals-fundamental-limits-scientific.html",
+        "https://philpapers.org/rec/GIJTPO",
+        "https://link.springer.com/article/10.1007/s10670-009-9199-1",
+        "https://www.researchgate.net/publication/363613048_The_Roots_of_the_Paradox_of_Predictability_A_Reply_to_Gijsbers",
+        "https://arxiv.org/abs/1711.03499",
+        "https://arxiv.org/abs/2209.00543",
+        "https://robertmarks.org/REPRINTS/2014_AMonoTheismTheorem.pdf",
+        "https://arxiv.org/pdf/2109.00484",
+        "https://philarchive.org/archive/STAWCA-4"
+      ]
+    },
+    {
+      "claim": "Le Fermi-LAT Light Curve Repository donne accès public (CSV + API) aux courbes de lumière gamma de 1525 sources variables avec binning 3/7/30 jours, mis à jour en continu (Abdollahi et al. 2023, ApJS, arXiv:2301.01607).",
+      "verdict": "confirme",
+      "justification": "Chaque élément factuel de l'affirmation a été vérifié sur les sources primaires et a résisté à la recherche de réfutation. (1) Nombre et nature des sources : l'abstract d'arXiv:2301.01607 et la page officielle du dépôt à la NASA/FSSC confirment 1525 sources jugées variables (indice de variabilité ≥ seuil du catalogue 4FGL-DR2 des 10 premières années, soit ~26 % du catalogue). (2) Binning : courbes de lumière à cadences de 3 jours, 7 jours (1 semaine) et 30 jours (1 mois), exactement comme énoncé. (3) Accès public CSV + API : la page « about » du FSSC confirme le téléchargement en CSV ou JSON depuis les pages « Source Report », plus une API d'accès programmatique (interface Python pyLCR sur GitHub interrogeant les points d'accès JSON du dépôt). (4) Mise à jour continue : le dépôt est décrit officiellement comme « continually updated as new data become available » ; aucune annonce d'interruption du service n'a été trouvée jusqu'à mi-2026. (5) Référence bibliographique exacte : Abdollahi et al. 2023, ApJS 265, 31, DOI 10.3847/1538-4365/acbb6a, arXiv:2301.01607. Contre-arguments et nuances trouvés (qui ne réfutent pas l'affirmation mais la qualifient) : les résultats sont publiés en temps réel sans validation préalable par la collaboration ; la documentation officielle liste des caveats importants — ajustements de vraisemblance non convergents et indices spectraux non contraints à exclure des analyses, contamination possible par éruptions solaires, GRB ou sources brillantes voisines en éruption, et un problème connu de flux erronément élevés pendant les périodes de faible exposition après 2018 (mode d'observation modifié de Fermi). Par ailleurs, « 1525 sources » est un nombre figé issu du catalogue 10 ans : les sources devenues variables depuis n'y sont pas automatiquement ajoutées. Aucune réanalyse critique remettant en cause l'existence, le contenu ou l'accessibilité du dépôt n'a été trouvée ; la littérature (p. ex. flashcurve, arXiv:2411.12598) cite le LCR comme ressource de référence, tout en proposant des binnings adaptatifs alternatifs.",
+      "sources": [
+        "https://arxiv.org/abs/2301.01607",
+        "https://iopscience.iop.org/article/10.3847/1538-4365/acbb6a",
+        "https://ui.adsabs.harvard.edu/abs/2023ApJS..265...31A/abstract",
+        "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/LightCurveRepository/about.html",
+        "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/LightCurveRepository/index.html",
+        "https://github.com/dankocevski/pyLCR",
+        "https://arxiv.org/abs/2308.12709",
+        "https://arxiv.org/pdf/2411.12598"
+      ]
+    },
+    {
+      "verdict": "confirme",
+      "claim": "Transfert d'information vent solaire vers magnetosphere fortement asymetrique (TE retour negligeable), lags 10-30 min pour Bz vers AE/SYM-H (Wing et al. 2016 ; Manshour, Balasis et al. 2021), comme calibration negative d'un indice de reflexivite.",
+      "sources": [
+        "https://www.mdpi.com/1099-4300/23/4/390",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8064447/",
+        "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JA022711",
+        "https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2026.1768466/full",
+        "https://journals.aps.org/pre/abstract/10.1103/PhysRevE.87.042917",
+        "https://www.mdpi.com/2218-1997/10/11/407"
+      ],
+      "justification": "L'affirmation survit a une tentative honnete de refutation. ASYMETRIE / TE RETOUR NEGLIGEABLE : Manshour, Balasis, Consolini, Papadimitriou et Palus (2021, Entropy 23(4):390) testent explicitement les deux directions et trouvent un lien causal fort Bz vers AE et Bz vers SYM-H, mais aucune causalite dans le sens inverse (AE vers Bz, SYM-H vers Bz tombent dans le bruit des surrogates). Corrobore par Wing et Johnson et par un article 2026 (Frontiers in Physics, upstream-turbulence effect) ou le sens inverse est traite comme bruit (net TE). LAGS : Manshour 2021 donne Bz vers AE = 10 min (2 pas de 5 min) et Bz vers SYM-H = 30 min (6 pas), coherent avec les echelles physiques. CONTRE-ARGUMENTS (nuancent sans refuter) : (a) la fourchette 10-30 min vient de Manshour 2021, pas de Wing 2016 (ceinture de radiation, resolution journaliere, Bz a ~0 jour) ; (b) retroaction physique reelle mais hors echelle : foreshock (ions reflechis, ondes ULF vers l'amont, Universe 10(11):407) ; le TE retour negligeable vaut pour le vent solaire pristin L1/OMNI en amont du choc d'etrave, pas a l'echelle locale du foreshock ; (c) fragilite methodologique : Smirnov 2013 (Phys Rev E 87:042917) et Palus montrent que la TE peut donner des causalites spurieuses en systeme fortement force ; Manshour observent une bidirectionnalite Bz-SYM-H apres inversion temporelle et avertissent que la TE standard n'est pas fiable pour les delais exacts. CONCLUSION : aucune replication echouee ni resultat nul ne contredit l'asymetrie ni la fourchette de lags ; les critiques raffinent sans renverser. Calibration negative legitime : systeme a forcage quasi unidirectionnel ou le canal retour doit lire proche de zero."
+    },
+    {
+      "verdict": "confirme",
+      "claim": "Acces OVRO 40m non integralement libre, sur demande sous Data Usage Policy, seuls sous-ensembles publies telechargeables.",
+      "justification": "Confirme par le site officiel OVRO qui exige une demande par courriel et impose une Data Usage Policy. Historiquement seul le sous-echantillon public CGRaBS de 1158 sources etait telechargeable par source, le reste sur demande. Depuis mars 2025 plus aucune donnee fournie au public, donc acces encore plus restrictif. Aucun resultat nul ou refutation trouve.",
+      "sources": [
+        "springbok.caltech.edu 40m_website Data Usage Policy",
+        "web.archive.org 20150510213117 ovroblazars",
+        "web.archive.org 20190605141405 ovroblazars",
+        "Richards et al 2011 ApJS 194 29"
+      ]
+    }
+  ]
+}

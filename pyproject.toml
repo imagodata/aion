@@ -12,6 +12,7 @@ license = { text = "MIT" }
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.optional-dependencies]
+cmb = ["healpy>=1.16"]
 full = [
   "astropy>=5.3", "astroquery>=0.4.6", "lightkurve>=2.4",
   "matplotlib>=3.7", "pandas>=2.0", "requests",
@@ -20,3 +21,8 @@ full = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+markers = [
+  "slow: simulations longues (calibration par injection) — exclues du job CI rapide (-m 'not slow')",
+]
